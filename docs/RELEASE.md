@@ -75,7 +75,7 @@ Kalitni Claude yaratmaydi va parolni chatga yozmang.
    ```
 
    ```bash
-   dart run build_runner build --delete-conflicting-outputs
+   dart run build_runner build
    ```
 
    ```bash
