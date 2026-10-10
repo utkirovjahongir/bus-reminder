@@ -50,7 +50,7 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
 
   mk.MapWindow? _window;
   mk.MapObjectCollection? _stopLayer;
-  mk_image.ImageProvider? _ring;
+  mk_image.ImageProvider? _sign;
   mk.PlacemarkMapObject? _chosenMark;
   final _marks = <String, mk.PlacemarkMapObject>{};
   final _stops = <String, Stop>{};
@@ -61,6 +61,8 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
   late final _camera = _CameraListener(_onCameraMoved);
   late final _taps = _TapListener(_onMarkTap);
   late final _size = _SizeListener(_applyInsets);
+  late final _userObjects = _UserObjectListener(_styleUser);
+  mk_image.ImageProvider? _userDot;
   mk.UserLocationLayer? _userLayer;
   mk.LocationManager? _locationManager;
   _LocationListener? _location;
@@ -140,8 +142,10 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
   }
 
   Future<void> _start() async {
-    final ring = await StopMarkers.ring(_dpr);
-    _ring = mk_image.ImageProvider(() => ring.image, id: 'vaqtida-stop-ring');
+    final sign = await StopMarkers.stop(_dpr);
+    final dot = await StopMarkers.user(_dpr);
+    _sign = mk_image.ImageProvider(() => sign.image, id: 'vaqtida-stop-sign');
+    _userDot = mk_image.ImageProvider(() => dot.image, id: 'vaqtida-user');
     if (!mounted) return;
     final chosen = widget.props.chosen;
     if (chosen != null) {
@@ -149,11 +153,29 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
       await _showChosen();
     } else {
       _move(StopMapPolicy.tashkent, StopMapPolicy.cityZoom, animate: false);
-      if (await ref.read(systemInfoProvider).locationGranted()) {
-        await _locate(quiet: true);
-      }
     }
     await _loadStops();
+    if (!mounted) return;
+    final allowed = await StopMapLocation.onOpen(
+      system: ref.read(systemInfoProvider),
+      askedBefore: ref.read(appSettingsProvider).locationAsked,
+      markAsked: ref.read(appSettingsProvider.notifier).markLocationAsked,
+    );
+    // Editing a route opens at its stop: the user is shown, not flown to.
+    if (allowed && mounted) await _locate(quiet: true, fly: chosen == null);
+  }
+
+  /// MapKit's arrow becomes design 05's dot, with a faint accuracy circle.
+  void _styleUser(mk.UserLocationView view) {
+    final dot = _userDot;
+    if (dot == null) return;
+    const style = mk.IconStyle(zIndex: 20);
+    view.pin.setIconWithStyle(dot, style);
+    view.arrow.setIconWithStyle(dot, style);
+    view.accuracyCircle
+      ..fillColor = AppColors.tile.withValues(alpha: 0.12)
+      ..strokeColor = AppColors.tile.withValues(alpha: 0)
+      ..strokeWidth = 0;
   }
 
   double get _dpr => MediaQuery.devicePixelRatioOf(context);
@@ -202,8 +224,8 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
   Future<void> _loadStops() async {
     final window = _window;
     final layer = _stopLayer;
-    final ring = _ring;
-    if (window == null || layer == null || ring == null || !mounted) return;
+    final sign = _sign;
+    if (window == null || layer == null || sign == null || !mounted) return;
     final load = ++_loads;
     final show = StopMapPolicy.showsStops(window.map.cameraPosition.zoom);
     if (show == _zoomedOut) setState(() => _zoomedOut = !show);
@@ -232,7 +254,7 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
       if (_marks.containsKey(stop.id)) continue;
       _marks[stop.id] = layer.addPlacemarkWithImageStyle(
         toMapkit(stop.point),
-        ring,
+        sign,
         const mk.IconStyle(),
       )..userData = stop.id;
       _stops[stop.id] = stop;
@@ -243,7 +265,7 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
     if (_stops[id] case final stop?) widget.props.onPick(stop);
   }
 
-  /// The chosen stop: a yellow dot with its name, in front of the rings.
+  /// The chosen stop: a yellow sign under its name, in front of the others.
   Future<void> _showChosen() async {
     final window = _window;
     if (window == null) return;
@@ -273,14 +295,14 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
         style,
       );
     }
-    if (_marks.remove(chosen.id) case final ring?) _stopLayer?.remove(ring);
+    if (_marks.remove(chosen.id) case final mark?) _stopLayer?.remove(mark);
   }
 
   // ── Location (optional) ────────────────────────────────────────────────
 
-  /// Asks for location the first time, shows the user's dot and moves
-  /// there. [quiet]: on opening, when location was already allowed.
-  Future<void> _locate({bool quiet = false}) async {
+  /// Asks for location if needed, shows the user's dot and, with [fly],
+  /// moves there. [quiet]: on opening, location already allowed, no notes.
+  Future<void> _locate({bool quiet = false, bool fly = true}) async {
     final l10n = AppLocalizations.of(context);
     final system = ref.read(systemInfoProvider);
     if (!quiet &&
@@ -291,7 +313,10 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
     }
     final window = _window;
     if (window == null || !mounted) return;
-    _userLayer ??= mapkit.createUserLocationLayer(window)..setVisible(true);
+    _userLayer ??= mapkit.createUserLocationLayer(window)
+      ..setObjectListener(_userObjects)
+      ..setVisible(true);
+    if (!fly) return; // the layer follows the user by itself
 
     if (mk.LocationManagerUtils.lastKnownLocation case final last?) {
       _move(fromMapkit(last.position), StopMapPolicy.stopZoom);
@@ -530,4 +555,19 @@ final class _LocationListener implements mk.LocationListener {
 
   @override
   void onLocationStatusUpdated(mk.LocationStatus status) {}
+}
+
+final class _UserObjectListener implements mk.UserLocationObjectListener {
+  _UserObjectListener(this._onAdded);
+
+  final void Function(mk.UserLocationView view) _onAdded;
+
+  @override
+  void onObjectAdded(mk.UserLocationView view) => _onAdded(view);
+
+  @override
+  void onObjectRemoved(mk.UserLocationView view) {}
+
+  @override
+  void onObjectUpdated(mk.UserLocationView view, mk.ObjectEvent event) {}
 }

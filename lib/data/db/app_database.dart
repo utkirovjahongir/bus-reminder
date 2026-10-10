@@ -24,7 +24,7 @@ class AppDatabase extends _$AppDatabase {
   /// (`dart run drift_dev make-migrations`; CLAUDE.md: real migrations
   /// from day one).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -37,6 +37,10 @@ class AppDatabase extends _$AppDatabase {
       // v3: day or night stop map.
       from2To3: (m, schema) async {
         await m.addColumn(schema.settings, schema.settings.mapNight);
+      },
+      // v4: location asked once by itself.
+      from3To4: (m, schema) async {
+        await m.addColumn(schema.settings, schema.settings.locationAsked);
       },
     ),
     beforeOpen: (details) async {

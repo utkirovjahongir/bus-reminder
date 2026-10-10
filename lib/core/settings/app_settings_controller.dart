@@ -46,6 +46,11 @@ class AppSettingsController extends Notifier<AppSettings> {
   Future<void> setMapNight(bool night) =>
       _update(state.copyWith(mapNight: night));
 
+  /// Location was asked for once by itself; only the locate button asks
+  /// again (docs/SPEC.md §7).
+  Future<void> markLocationAsked() =>
+      _update(state.copyWith(locationAsked: true));
+
   Future<void> _update(AppSettings next, {String? reconcile}) async {
     state = next;
     await ref.read(settingsRepositoryProvider).save(next);

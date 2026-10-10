@@ -263,6 +263,10 @@ class _LocationCard extends ConsumerWidget {
                 if (granted == false)
                   TextButton(
                     onPressed: () async {
+                      // Counts as the one time the app asks by itself.
+                      await ref
+                          .read(appSettingsProvider.notifier)
+                          .markLocationAsked();
                       await ref.read(systemInfoProvider).requestLocation();
                       ref.invalidate(locationGrantedProvider);
                     },

@@ -45,8 +45,11 @@ class FakeSystemInfo implements SystemInfo {
   @override
   Future<bool> locationGranted() async => locationAllowed;
 
+  int locationRequests = 0;
+
   @override
   Future<bool> requestLocation() async {
+    locationRequests++;
     if (grantLocationOnRequest) locationAllowed = true;
     return locationAllowed;
   }

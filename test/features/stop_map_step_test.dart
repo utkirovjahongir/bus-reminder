@@ -179,6 +179,41 @@ void main() {
 
     await tap(tester, 'Ruxsat berish');
     expect(t.system.locationAllowed, isTrue);
+    // The map will not ask by itself any more.
+    expect((await t.storedSettings()).locationAsked, isTrue);
     expect(find.text('Berildi'), findsNWidgets(3));
+  });
+  group('location when the map opens', () {
+    test('already allowed: shown, nothing asked', () async {
+      final system = FakeSystemInfo()..locationAllowed = true;
+      var marked = 0;
+      final shown = await StopMapLocation.onOpen(
+        system: system,
+        askedBefore: false,
+        markAsked: () async => marked++,
+      );
+      expect((shown, system.locationRequests, marked), (true, 0, 0));
+    });
+
+    test('the first opening asks once and remembers it', () async {
+      final system = FakeSystemInfo()..grantLocationOnRequest = false;
+      var marked = 0;
+      final shown = await StopMapLocation.onOpen(
+        system: system,
+        askedBefore: false,
+        markAsked: () async => marked++,
+      );
+      expect((shown, system.locationRequests, marked), (false, 1, 1));
+    });
+
+    test('once asked, only the locate button asks again', () async {
+      final system = FakeSystemInfo();
+      final shown = await StopMapLocation.onOpen(
+        system: system,
+        askedBefore: true,
+        markAsked: () async => fail('asked twice'),
+      );
+      expect((shown, system.locationRequests), (false, 0));
+    });
   });
 }

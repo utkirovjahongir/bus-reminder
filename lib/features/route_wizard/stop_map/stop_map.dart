@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/map/map_config.dart';
+import '../../../core/system/system_info.dart';
 import '../../../domain/geo/geo.dart';
 import '../../../domain/model/stop.dart';
 import 'yandex_stop_map.dart';
@@ -22,6 +23,22 @@ abstract final class StopMapPolicy {
   /// Where a chosen stop is shown: closer, never farther than the user had.
   static double zoomFor(double current) =>
       current < stopZoom ? stopZoom : current;
+}
+
+/// Location when the map opens (docs/SPEC.md §7): asked by itself only the
+/// first time ever, then only through the locate button.
+abstract final class StopMapLocation {
+  /// Whether the map may show the user right away.
+  static Future<bool> onOpen({
+    required SystemInfo system,
+    required bool askedBefore,
+    required Future<void> Function() markAsked,
+  }) async {
+    if (await system.locationGranted()) return true;
+    if (askedBefore) return false;
+    await markAsked();
+    return system.requestLocation();
+  }
 }
 
 /// What step 1 gives the map; the Yandex map and the tests' fake take the

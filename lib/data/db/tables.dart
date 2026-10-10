@@ -114,6 +114,12 @@ class Settings extends Table {
   /// moon/sun button on the map switches it.
   BoolColumn get mapNight => boolean().withDefault(const Constant(true))();
 
+  /// Schema v4. Whether the app has asked for location once by itself (the
+  /// map's first opening, or the Ruxsatlar card); after that only the
+  /// locate button asks.
+  BoolColumn get locationAsked =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

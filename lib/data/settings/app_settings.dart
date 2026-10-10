@@ -19,6 +19,7 @@ class AppSettings {
     this.lastReconcileReason,
     this.phone,
     this.mapNight = true,
+    this.locationAsked = false,
   });
 
   final AppLanguage language;
@@ -43,6 +44,9 @@ class AppSettings {
   /// The stop map at night (design 05) or by day.
   final bool mapNight;
 
+  /// The app asked for location once by itself (docs/SPEC.md §7).
+  final bool locationAsked;
+
   AppSettings copyWith({
     AppLanguage? language,
     int? defaultBufferMin,
@@ -53,6 +57,7 @@ class AppSettings {
     ScheduleMode? scheduleMode,
     String? phone,
     bool? mapNight,
+    bool? locationAsked,
   }) => AppSettings(
     language: language ?? this.language,
     defaultBufferMin: (defaultBufferMin ?? this.defaultBufferMin).clamp(
@@ -69,6 +74,7 @@ class AppSettings {
     scheduleMode: scheduleMode ?? this.scheduleMode,
     phone: phone ?? this.phone,
     mapNight: mapNight ?? this.mapNight,
+    locationAsked: locationAsked ?? this.locationAsked,
     lastReconcileAt: lastReconcileAt,
     lastReconcileReason: lastReconcileReason,
   );

@@ -265,10 +265,10 @@ void main() {
           ],
         ),
       );
-      expect([for (final s in await repo.search('atlas')) s.id], [
-        'busy',
-        'quiet',
-      ]);
+      expect(
+        [for (final s in await repo.search('atlas')) s.id],
+        ['busy', 'quiet'],
+      );
     });
   });
 

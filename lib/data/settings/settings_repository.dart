@@ -46,6 +46,7 @@ final class SettingsRepository {
           scheduleMode: Value(s.scheduleMode.name),
           phone: Value(s.phone),
           mapNight: Value(s.mapNight),
+          locationAsked: Value(s.locationAsked),
         ),
       );
 
@@ -79,5 +80,6 @@ final class SettingsRepository {
     lastReconcileReason: r.lastReconcileReason,
     phone: r.phone,
     mapNight: r.mapNight,
+    locationAsked: r.locationAsked,
   );
 }
