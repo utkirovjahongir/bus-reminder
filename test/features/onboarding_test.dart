@@ -33,7 +33,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
 
 void main() {
   group('Kirish', () {
-    testWidgets('+998 is fixed; the rest formats; Davom etish saves it', (
+    appTest('+998 is fixed; the rest formats; Davom etish saves it', (
       tester,
     ) async {
       final t = await start(tester);
@@ -61,16 +61,14 @@ void main() {
       expect((await t.storedSettings()).phone, '901234567');
     });
 
-    testWidgets('starting without signing up keeps no number', (tester) async {
+    appTest('starting without signing up keeps no number', (tester) async {
       final t = await start(tester);
       await tapText(tester, 'Roʻyxatdan oʻtmasdan boshlash');
       expect(find.text('Eslatma oʻz vaqtida kelishi uchun'), findsOneWidget);
       expect((await t.storedSettings()).phone, isNull);
     });
 
-    testWidgets('the language switch changes the app and is saved', (
-      tester,
-    ) async {
+    appTest('the language switch changes the app and is saved', (tester) async {
       final t = await start(tester);
       await tapText(tester, 'Русский');
       expect(find.text('Не ждите\nна остановке.'), findsOneWidget);
@@ -82,7 +80,7 @@ void main() {
   });
 
   group('Ruxsatlar', () {
-    testWidgets('all granted: pills, no Keyinroq, Boshlash goes home', (
+    appTest('all granted: pills, no Keyinroq, Boshlash goes home', (
       tester,
     ) async {
       final t = await start(tester);
@@ -94,7 +92,7 @@ void main() {
       expect((await t.storedSettings()).onboardingDone, isTrue);
     });
 
-    testWidgets('missing ones get a button; Keyinroq still lets you in', (
+    appTest('missing ones get a button; Keyinroq still lets you in', (
       tester,
     ) async {
       final t = await start(tester, exact: false, notifications: false);
@@ -110,7 +108,7 @@ void main() {
       expect(find.text('Hali yoʻnalish yoʻq'), findsOneWidget);
     });
 
-    testWidgets('a Xiaomi with battery limits gets the guide and a test', (
+    appTest('a Xiaomi with battery limits gets the guide and a test', (
       tester,
     ) async {
       final t = await start(tester, maker: 'Xiaomi');

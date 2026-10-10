@@ -15,7 +15,7 @@ Future<TestServices> pumpApp(
 }
 
 void main() {
-  testWidgets('onboarding leads to the tabs, and the wizard opens over them', (
+  appTest('onboarding leads to the tabs, and the wizard opens over them', (
     tester,
   ) async {
     final t = await pumpApp(tester, phoneLanguage: 'uz');
@@ -57,14 +57,14 @@ void main() {
     expect(find.text('Hali yoʻnalish yoʻq'), findsOneWidget);
   });
 
-  testWidgets('a Russian phone starts in Russian', (tester) async {
+  appTest('a Russian phone starts in Russian', (tester) async {
     await pumpApp(tester, phoneLanguage: 'ru');
     expect(find.text('Не ждите\nна остановке.'), findsOneWidget);
     expect(find.text('Продолжить'), findsOneWidget);
     expect(find.text('Начать без регистрации'), findsOneWidget);
   });
 
-  testWidgets('the theme is ours, not Material defaults', (tester) async {
+  appTest('the theme is ours, not Material defaults', (tester) async {
     await pumpApp(tester, phoneLanguage: 'uz');
     final theme = Theme.of(tester.element(find.text('Davom etish')));
     expect(theme.scaffoldBackgroundColor, const Color(0xFF111311));

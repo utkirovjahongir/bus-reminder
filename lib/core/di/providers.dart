@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -93,3 +94,6 @@ final permissionServiceProvider = Provider<PermissionService>(
     system: ref.watch(systemInfoProvider),
   ),
 );
+
+/// The UI's clock; tests move it to walk Home through its states.
+final clockProvider = Provider<Clock>((ref) => const Clock());

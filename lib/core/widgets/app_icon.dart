@@ -33,7 +33,8 @@ enum AppIcons {
     '<rect x="3" y="7" width="16" height="10" rx="2.5"/>'
     '<path d="M22 11v2M7 10.5v3M11 10.5v3"/>',
   ),
-  check('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+  check('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  close('<path d="M6 6l12 12M18 6L6 18"/>');
 
   const AppIcons(this.body);
 

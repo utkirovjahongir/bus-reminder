@@ -1,4 +1,3 @@
-import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -112,7 +111,10 @@ class NotificationLabController extends Notifier<NotificationLabState> {
   void setMode(ScheduleMode mode) => state = state.copyWith(mode: mode);
 
   Future<void> scheduleTrip() async {
-    final remindAt = clock.now().add(Duration(minutes: state.delayMinutes));
+    final remindAt = ref
+        .read(clockProvider)
+        .now()
+        .add(Duration(minutes: state.delayMinutes));
     final used = await TestTrip.schedule(
       ref.read(notificationGatewayProvider),
       remindAt: remindAt,

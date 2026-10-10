@@ -116,3 +116,19 @@ String clockFromMinutes(int minutes) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(m ~/ 60)}:${two(m % 60)}';
 }
+
+const _ruOnDay = [
+  'в понедельник',
+  'во вторник',
+  'в среду',
+  'в четверг',
+  'в пятницу',
+  'в субботу',
+  'в воскресенье',
+];
+
+/// "dushanba kuni" / "в понедельник": when a trip is later in the week.
+String weekdayOn(int weekday, AppLanguage language) => switch (language) {
+  AppLanguage.uz => '${_uzWeekdays[weekday - 1].toLowerCase()} kuni',
+  AppLanguage.ru => _ruOnDay[weekday - 1],
+};

@@ -1,4 +1,3 @@
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,7 +55,10 @@ class _BatteryGuideState extends ConsumerState<BatteryGuideScreen> {
 
   Future<void> _test(AppLocalizations l10n) async {
     final settings = ref.read(appSettingsProvider);
-    final remindAt = clock.now().add(const Duration(minutes: 1));
+    final remindAt = ref
+        .read(clockProvider)
+        .now()
+        .add(const Duration(minutes: 1));
     await TestTrip.schedule(
       ref.read(notificationGatewayProvider),
       remindAt: remindAt,

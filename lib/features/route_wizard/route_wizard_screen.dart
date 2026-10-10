@@ -1,4 +1,3 @@
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +61,7 @@ class _Wizard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final c = ref.read(routeWizardProvider(routeId).notifier);
-    final now = clock.now();
+    final now = ref.read(clockProvider).now();
     final titles = [l10n.stepStopTitle, l10n.stepWalkTitle, l10n.stepTimeTitle];
     final heading = draft.isNew ? l10n.newRouteTitle : l10n.editRouteTitle;
 
@@ -616,7 +615,7 @@ class _TimeStep extends ConsumerWidget {
     final c = ref.read(routeWizardProvider(routeId).notifier);
     final language = ref.watch(appSettingsProvider.select((s) => s.language));
     final d = draft;
-    final now = clock.now();
+    final now = ref.read(clockProvider).now();
     final today = Tashkent.dateOf(now);
     final modes = [
       (TripRepeat.once, l10n.modeOnce, l10n.modeOnceHint),

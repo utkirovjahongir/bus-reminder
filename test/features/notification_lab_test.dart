@@ -23,7 +23,7 @@ Future<FakeGateway> openLab(WidgetTester tester, {bool exact = true}) async {
 }
 
 void main() {
-  testWidgets('shows the phone and its permissions', (tester) async {
+  appTest('shows the phone and its permissions', (tester) async {
     await openLab(tester);
     expect(find.text('Xiaomi Phone · Android 14 (API 34)'), findsOneWidget);
     expect(find.text('Bor'), findsNWidgets(2)); // notifications, exact alarms
@@ -31,7 +31,7 @@ void main() {
     expect(find.text('Hozircha yoʻq'), findsNWidgets(2)); // pending, log
   });
 
-  testWidgets('schedules a test trip in the chosen mode', (tester) async {
+  appTest('schedules a test trip in the chosen mode', (tester) async {
     final gateway = await openLab(tester);
     await tester.tap(find.text('alarmClock'));
     await tester.tap(find.text('Eslatma qoʻyish'));
@@ -49,7 +49,7 @@ void main() {
     );
   });
 
-  testWidgets('warns when Android only takes it inexactly', (tester) async {
+  appTest('warns when Android only takes it inexactly', (tester) async {
     await openLab(tester, exact: false);
     expect(find.text('Yoʻq'), findsOneWidget);
     await tester.tap(find.text('Eslatma qoʻyish'));

@@ -1,4 +1,3 @@
-import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/di/providers.dart';
@@ -17,7 +16,7 @@ class RouteWizardController extends AsyncNotifier<RouteDraft> {
 
   @override
   Future<RouteDraft> build() async {
-    final today = Tashkent.dateOf(clock.now());
+    final today = Tashkent.dateOf(ref.read(clockProvider).now());
     if (routeId == 0) {
       final s = ref.read(appSettingsProvider);
       return RouteDraft.fresh(
@@ -135,7 +134,7 @@ class RouteWizardController extends AsyncNotifier<RouteDraft> {
 
   /// Saves and reconciles reminders; null when the draft cannot be saved.
   Future<int?> save() async {
-    final now = clock.now();
+    final now = ref.read(clockProvider).now();
     final draft = _draft;
     if (!draft.canSave(now)) return null;
     final id = await ref

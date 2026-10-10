@@ -85,13 +85,13 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 - [x] 01 Kirish: icons, promise, 3 steps, phone with fixed +998, "Davom etish" / "Roʻyxatdan oʻtmasdan boshlash", uz/ru switch (saved, renames the notification channels). A scrolling list, so nothing is out of reach on small phones
 - [x] 02 Ruxsatlar: notifications and exact alarm, granted pill or highlighted card with its button; refreshed on resume; "Keyinroq" when something is missing. Also opens later (Home banner). Location card arrives with the map
 - [x] *new* Battery guide: per-maker steps (Xiaomi, Samsung, Tecno/Infinix/itel, Huawei/Honor, Oppo/Realme/Vivo), "Sozlamalarni ochish", a one-minute test reminder; shown after Ruxsatlar only when the maker needs it and the app is not exempt
-- [ ] 03 Bosh ekran: hero in every state, route list, FAB, banners, minute tick, "Avtobus oʻtdi" and "Chiqdim" (SPEC §6)
-- [ ] *new* Empty Home (no routes)
+- [x] 03 Bosh ekran: date and greeting (no avatar), one permission banner (notifications → exact → battery, the last dismissable), hero in every SPEC §6 state (`signal`; `alert` when late with "Keyingi avtobus"; `tile` on the way), facts row, "Avtobus oʻtdi" / "Chiqdim", other routes with their next leave, FAB. Live from drift streams plus a minute-boundary tick, refreshed on resume
+- [x] *new* Empty Home (no routes) and "nothing ahead"
 - [x] 05 Bekat va avtobus: name (empty → "Novza · 51"), offline stop search with direction and OSM credit, bus chips + "Boshqa", "Roʻyxatda yoʻq" free text (the only way until Phase 6 fills the stops). The map box waits for the Yandex key
 - [x] 06 Yurish vaqti: big walk stepper, buffer and lead steppers, live Eslatma → Chiqish → Avtobus preview
 - [x] 07 Vaqt va takrorlash: mode pills, 7-day date strip, weekday chips (a tap switches to custom), our wheel time picker, "Yetib borishim kerak" shown disabled ("tez orada"), "Avtobus har N daqiqada" (Bilmayman = 15), dashed summary including what happens today. The bus time starts empty: Saqlash waits for it
-- [~] Edit route: same wizard, prefilled, at `/routes/:id/edit` (done); delete with confirmation and pause come with the Yoʻnalishlar tab
-- [ ] *new* Yoʻnalishlar tab: all routes with pause, edit, delete
+- [x] Edit route: same wizard, prefilled, at `/routes/:id/edit`; delete (long-press, confirmation sheet) and pause (switch) in the Yoʻnalishlar tab; each reconciles
+- [x] *new* Yoʻnalishlar tab: every route, reminders switch, tap to edit, long-press to delete
 - [ ] 08 Sozlamalar: language, defaults for new routes, sound, second reminder, archive (restore = pick a new date), About (version, OpenStreetMap and font attributions)
 - [ ] *new* Diagnostika (hidden in Settings): permission states, schedule mode, pending notifications, last reconcile, phone model, export taps as CSV, share a report
 - [ ] Map stop picker (last): yandex_maps_mapkit_lite, display only, key through `--dart-define`; without a key the wizard falls back to search; the Yandex logo stays visible

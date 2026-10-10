@@ -48,7 +48,7 @@ Future<void> typeInto(WidgetTester tester, String hint, String text) async {
 }
 
 void main() {
-  testWidgets('a typed stop, walk 8, time picked: saved and scheduled', (
+  appTest('a typed stop, walk 8, time picked: saved and scheduled', (
     tester,
   ) async {
     final t = await openApp(tester);
@@ -104,7 +104,7 @@ void main() {
     expect(t.gateway.scheduled, isNotEmpty); // reconciled on save
   });
 
-  testWidgets('a stop from the list gives its buses as chips', (tester) async {
+  appTest('a stop from the list gives its buses as chips', (tester) async {
     final t = await openApp(tester);
     await t.services.stops.seedIfNewer(
       const StopsAsset(
@@ -154,9 +154,7 @@ void main() {
     expect(saved.recurrence, Custom({1, 2, 3, 4, 5, 6}));
   });
 
-  testWidgets('editing opens on the saved route and updates it', (
-    tester,
-  ) async {
+  appTest('editing opens on the saved route and updates it', (tester) async {
     final t = await openApp(tester);
     final id = await t.services.routes.save(
       route(id: 0, name: 'Ish → Uy', busTime: 18 * 60),
@@ -182,7 +180,7 @@ void main() {
     expect(await t.services.routes.current(), hasLength(1));
   });
 
-  testWidgets('back goes one step back, then closes', (tester) async {
+  appTest('back goes one step back, then closes', (tester) async {
     await openApp(tester);
     await tapText(tester, 'Yoʻnalish qoʻshish');
     await tapText(tester, 'Roʻyxatda yoʻq? Oʻzingiz yozing');
