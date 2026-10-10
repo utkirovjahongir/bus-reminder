@@ -1,3 +1,4 @@
+import '../../domain/time/tashkent.dart';
 import '../l10n/app_language.dart';
 
 const _uzWeekdays = [
@@ -60,3 +61,10 @@ String weekdayAndDate(
   AppLanguage.ru =>
     '${_ruWeekdays[date.weekday - 1]}, ${date.day} ${_ruMonths[date.month - 1]}',
 };
+
+/// "08:20": the Tashkent clock time of [instant], 24-hour (docs/SPEC.md §1).
+String clockTime(DateTime instant) {
+  final minutes = Tashkent.minuteOfDay(instant);
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(minutes ~/ 60)}:${two(minutes % 60)}';
+}

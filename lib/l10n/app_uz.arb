@@ -36,5 +36,73 @@
   "@minutes": {
     "description": "A duration in minutes. Uzbek nouns after numbers stay singular.",
     "placeholders": { "count": { "type": "int" } }
-  }
+  },
+
+  "notifRemindTitle": "{minutes} daqiqadan keyin chiqing",
+  "@notifRemindTitle": {
+    "description": "First reminder title (docs/SPEC.md §4); minutes = lead.",
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "notifRemindBody": "{bus}-avtobus {stop} bekatida {time} da boʻladi. Bekatgacha {walk} daqiqa yurasiz.",
+  "@notifRemindBody": {
+    "placeholders": {
+      "bus": { "type": "String" },
+      "stop": { "type": "String" },
+      "time": { "type": "String", "description": "Bus time, 24-hour, e.g. 08:20." },
+      "walk": { "type": "int" }
+    }
+  },
+  "notifLeaveTitle": "Hozir chiqing",
+  "notifLeaveBody": "{bus}-avtobus {minutes} daqiqada bekatda.",
+  "@notifLeaveBody": {
+    "description": "Second reminder body; minutes = walk + buffer.",
+    "placeholders": { "bus": { "type": "String" }, "minutes": { "type": "int" } }
+  },
+  "actionLeft": "Chiqdim",
+  "actionNextBus": "Keyingi avtobus",
+  "@actionLeft": { "description": "Notification buttons (design 04)." },
+
+  "channelRemind": "Chiqish eslatmasi",
+  "channelRemindSilent": "Chiqish eslatmasi (ovozsiz)",
+  "channelLeaveNow": "Hozir chiqing",
+  "channelLeaveNowSilent": "Hozir chiqing (ovozsiz)",
+  "channelService": "Sinov va xizmat",
+  "@channelRemind": { "description": "Notification channel names, shown in Android settings." },
+
+  "labOpen": "Bildirishnoma sinovi",
+  "labTitle": "Bildirishnoma sinovi",
+  "labPermissions": "Ruxsatlar",
+  "labNotifications": "Bildirishnomalar",
+  "labExactAlarms": "Aniq vaqtli signal",
+  "labBattery": "Batareya cheklovi",
+  "labGranted": "Bor",
+  "labMissing": "Yoʻq",
+  "labBatteryFree": "Cheklanmagan",
+  "labBatteryLimited": "Cheklangan",
+  "labAllow": "Ruxsat berish",
+  "labAppSettings": "Ilova sozlamalarini ochish",
+  "labDevice": "Qurilma",
+  "labTrip": "Sinov safari",
+  "labTripHint": "Birinchi eslatma tanlangan vaqtda, “Hozir chiqing” 2 daqiqadan keyin keladi. Qoʻygach ilovani yopib, ekranni oʻchiring.",
+  "labDelay": "Qachon",
+  "labMode": "Rejim",
+  "labInMinutes": "{count} daqiqadan keyin",
+  "@labInMinutes": { "placeholders": { "count": { "type": "int" } } },
+  "labScheduleButton": "Eslatma qoʻyish",
+  "labScheduled": "Birinchi eslatma {time} da ({mode}).",
+  "@labScheduled": {
+    "placeholders": { "time": { "type": "String" }, "mode": { "type": "String" } }
+  },
+  "labFellBack": "Aniq signalga ruxsat yoʻq: oddiy rejimda qoʻyildi, kechikishi mumkin.",
+  "labPending": "Kutilayotgan eslatmalar",
+  "labNone": "Hozircha yoʻq",
+  "labLog": "Jurnal",
+  "labRefresh": "Yangilash",
+  "labCancelAll": "Hammasini bekor qilish",
+  "labShare": "Hisobotni ulashish",
+  "labTestStop": "Sinov",
+  "@labTestStop": { "description": "Stop name in test reminders, so nobody mistakes them for real ones." },
+  "testLeftConfirmed": "Chiqdim belgilandi, “Hozir chiqing” bekor qilindi.",
+  "testNextBusConfirmed": "Keyingi avtobus: eslatma {time} ga koʻchirildi.",
+  "@testNextBusConfirmed": { "placeholders": { "time": { "type": "String" } } }
 }

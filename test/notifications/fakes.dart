@@ -1,0 +1,65 @@
+import 'package:vaqtida/notifications/event_log.dart';
+import 'package:vaqtida/notifications/notification_gateway.dart';
+
+/// Records what would reach Android.
+class FakeGateway implements NotificationGateway {
+  FakeGateway({this.exactAllowed = true});
+
+  bool exactAllowed;
+  final scheduled = <int, (NotificationRequest, ScheduleMode)>{};
+  final shown = <NotificationRequest>[];
+  final cancelled = <int>[];
+
+  @override
+  Future<ScheduleMode> schedule(
+    NotificationRequest request,
+    ScheduleMode mode,
+  ) async {
+    final used = mode.allowedWhen(canScheduleExact: exactAllowed);
+    scheduled[request.id] = (request, used);
+    return used;
+  }
+
+  @override
+  Future<void> show(NotificationRequest request) async => shown.add(request);
+
+  @override
+  Future<void> cancel(int id) async {
+    cancelled.add(id);
+    scheduled.remove(id);
+  }
+
+  @override
+  Future<void> cancelAll() async => scheduled.clear();
+
+  @override
+  Future<List<PendingNotification>> pending() async => [
+    for (final (r, _) in scheduled.values)
+      PendingNotification(id: r.id, title: r.title, body: r.body),
+  ];
+
+  @override
+  Future<bool> notificationsEnabled() async => true;
+
+  @override
+  Future<bool> canScheduleExact() async => exactAllowed;
+
+  @override
+  Future<bool> requestNotifications() async => true;
+
+  @override
+  Future<bool> requestExactAlarms() async => exactAllowed;
+}
+
+class MemoryLog implements EventLog {
+  final lines = <String>[];
+
+  @override
+  Future<void> add(String event) async => lines.add(event);
+
+  @override
+  Future<List<String>> read() async => lines.reversed.toList();
+
+  @override
+  Future<void> clear() async => lines.clear();
+}

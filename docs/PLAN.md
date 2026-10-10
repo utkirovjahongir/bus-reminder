@@ -54,13 +54,15 @@ Settled in this review (don't reopen unless Jahongir does):
 
 ## Phase 3 — Notification spike on real phones (gate)
 
-Prove delivery before any screen. Throwaway debug screen, release APK.
+Prove delivery before any screen. The lab screen stays and grows into Diagnostika (Phase 5); release APK.
 
-- [ ] `NotificationGateway` interface over flutter_local_notifications (a fake for tests)
-- [ ] Channels, monochrome small icon, `keep.xml` so R8 keeps it (SPEC §4)
-- [ ] Debug screen: test reminder in N minutes in `exactAllowWhileIdle` and in `alarmClock` mode; list of pending notifications
-- [ ] Background action handler: Chiqdim and Keyingi avtobus work with the app killed
-- [ ] Write `docs/TEST-CHECKLIST.md` and run it on at least one Xiaomi/Redmi/POCO, one Samsung, one Tecno/Infinix: app swiped away; screen off 30+ minutes; doze (`adb shell dumpsys deviceidle force-idle`); reboot; app update; exact alarm revoked → inexact fallback
+- [x] `NotificationGateway` (`lib/notifications/`), plugin-free types; `LocalNotificationsGateway` on flutter_local_notifications falls back to inexact when exact alarms are not allowed; `FakeGateway` in tests
+- [x] Channels (remind / leave_now, each with a silent twin, and service), monochrome `ic_stat_vaqtida`, `res/raw/keep.xml`; checked that the release APK keeps the icon
+- [x] Reminder text and buttons from SPEC §4 in uz and ru (`reminder_content.dart`), tested against the design 04 wording
+- [x] Notification lab (Settings → Bildirishnoma sinovi): permissions, phone, test trip in 1–120 min in any of the three modes, pending list, event log, "Hisobotni ulashish" for Telegram. Test trips use ids 100–899 and their own payload
+- [x] Background handler (`onBackgroundNotificationResponse`): Chiqdim drops "Hozir chiqing", Keyingi avtobus moves the trip 15 min; both post a confirmation, so the result shows with the app closed. Event log shared through a file
+- [x] `docs/TEST-CHECKLIST.md` (Uzbek): 10 tests, results table, battery settings per maker
+- [ ] Run the checklist on a Xiaomi/Redmi/POCO, a Samsung and a Tecno/Infinix (waiting for the phones)
 - [ ] Decide the schedule mode and whether a WorkManager daily top-up is needed; write the result in the journal
 - **Done when:** on all three phones a reminder set 2 hours ahead arrives within a minute, with the app swiped away and after a reboot.
 
@@ -132,3 +134,4 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 - 2026-10-09: plan reviewed. Added `docs/SPEC.md` (behaviour rules), Phase 0 decisions, the notification spike as a gate, storage for per-trip overrides, screens missing from the design, the OpenStreetMap stops source, release and pilot tasks. Decided: name Vaqtida; "Keyingi avtobus" = per-route interval; development stays on this (personal) computer.
 - 2026-10-10: Phase 0 closed (`uz.twivdev.vaqtida`, stops from OSM). Phase 1 built: project, Android setup, packages, theme, fonts, l10n, router skeleton. Found that Golos Text lacks ʻ; fixed in our font cut.
 - 2026-10-10: Phase 2 done: domain layer and its tests. SPEC refined while coding: Chiqdim drops both reminders of the trip, Keyingi avtobus clears Chiqdim, the Home countdown runs across midnight, "Hozir chiqing" shows for at least a minute when the buffer is 0, a "nothing ahead" Home state.
+- 2026-10-10: Phase 3 code done (112 tests): gateway, channels, reminder text, notification lab, background buttons, test checklist. The release APK is ready for the phone tests; the gate stays open until they pass.

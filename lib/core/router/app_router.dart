@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/diagnostics/notification_lab_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/permissions/permissions_screen.dart';
 import '../../features/route_wizard/route_wizard_screen.dart';
@@ -18,6 +19,7 @@ abstract final class AppRoutes {
   static const routes = '/routes';
   static const newRoute = '/routes/new';
   static const settings = '/settings';
+  static const notificationLab = '/settings/lab';
 }
 
 final _rootKey = GlobalKey<NavigatorState>();
@@ -77,6 +79,13 @@ GoRouter buildRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.settings,
                 builder: (_, _) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'lab',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, _) => const NotificationLabScreen(),
+                  ),
+                ],
               ),
             ],
           ),

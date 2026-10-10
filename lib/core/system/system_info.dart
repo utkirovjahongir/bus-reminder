@@ -1,0 +1,25 @@
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+/// Facts about the phone that decide whether reminders arrive: maker
+/// (Xiaomi, Tecno… kill background apps), Android version, battery limits.
+class SystemInfo {
+  const SystemInfo();
+
+  /// "Xiaomi Redmi Note 12 · Android 14 (API 34) · Vaqtida 0.1.0+1".
+  Future<String> summary() async {
+    final device = await DeviceInfoPlugin().androidInfo;
+    final app = await PackageInfo.fromPlatform();
+    return '${device.manufacturer} ${device.model} · '
+        'Android ${device.version.release} (API ${device.version.sdkInt}) · '
+        'Vaqtida ${app.version}+${app.buildNumber}';
+  }
+
+  /// Whether Android exempts the app from battery optimisation.
+  Future<bool> batteryUnrestricted() =>
+      Permission.ignoreBatteryOptimizations.isGranted;
+
+  /// The app's system settings page (battery, autostart, notifications).
+  Future<bool> openAppSettingsPage() => openAppSettings();
+}

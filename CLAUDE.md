@@ -12,7 +12,7 @@ Read first: `docs/MVP-REJA.md` (product plan, Uzbek), `docs/DESIGN.md` (look and
 
 ## Status
 
-Phases 1–2 are built: app `Vaqtida` (`uz.twivdev.vaqtida`, Dart package `vaqtida`), and the pure-Dart domain in `lib/domain/` (planner, Home state, ids) with its tests. Screens are placeholders. Next: Phase 3 in `docs/PLAN.md` (notification spike on real phones).
+Phases 1–2 are built and Phase 3 code is in: app `Vaqtida` (`uz.twivdev.vaqtida`, Dart package `vaqtida`), the pure-Dart domain in `lib/domain/`, the notification layer in `lib/notifications/` and the notification lab (Settings → Bildirishnoma sinovi). Other screens are placeholders. Next: run `docs/TEST-CHECKLIST.md` on real phones (Phase 3 gate), then Phase 4.
 
 ## Toolchain (same machine as sfa-mobile)
 

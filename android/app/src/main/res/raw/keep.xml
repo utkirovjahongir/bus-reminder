@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification icon is named only from Dart, so R8's resource
+     shrinker cannot see it is used; without this the release build drops it
+     and reminders fail silently (flutter_local_notifications README). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_vaqtida" />
