@@ -1,0 +1,40 @@
+{
+  "@@locale": "uz",
+
+  "appTitle": "Vaqtida",
+  "@appTitle": { "description": "App name; the same in every language." },
+
+  "tabHome": "Asosiy",
+  "tabRoutes": "Yoʻnalishlar",
+  "tabSettings": "Sozlamalar",
+  "@tabHome": { "description": "Bottom navigation tab." },
+
+  "welcomeTitle": "Bekatda\nkutmang.",
+  "@welcomeTitle": { "description": "Kirish screen promise; the line break is part of the design." },
+  "welcomeLead": "Ilova avtobus kelishini va yurish vaqtingizni hisoblab, uydan qachon chiqishni aytadi.",
+  "welcomeStep1": "Bekat va avtobusni tanlang",
+  "welcomeStep2": "Bekatgacha necha daqiqa yurishingizni kiriting",
+  "welcomeStep3": "Chiqish vaqtidan oldin eslatma oling",
+
+  "permissionsTitle": "Eslatma oʻz vaqtida kelishi uchun",
+
+  "start": "Boshlash",
+  "@start": { "description": "Primary button that moves the user on (Kirish, Ruxsatlar)." },
+
+  "addRoute": "Yoʻnalish qoʻshish",
+  "homeEmptyTitle": "Hali yoʻnalish yoʻq",
+  "homeEmptyBody": "Birinchi yoʻnalishni qoʻshing: chiqish vaqtini biz eslatamiz.",
+  "newRouteTitle": "Yangi yoʻnalish",
+  "comingSoon": "Tez orada",
+  "@comingSoon": { "description": "Shown on screens that are not built yet." },
+
+  "languageUz": "Oʻzbekcha",
+  "languageRu": "Русский",
+  "@languageUz": { "description": "Language names are written in their own language." },
+
+  "minutes": "{count} daqiqa",
+  "@minutes": {
+    "description": "A duration in minutes. Uzbek nouns after numbers stay singular.",
+    "placeholders": { "count": { "type": "int" } }
+  }
+}

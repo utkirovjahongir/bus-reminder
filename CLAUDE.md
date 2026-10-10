@@ -12,7 +12,7 @@ Read first: `docs/MVP-REJA.md` (product plan, Uzbek), `docs/DESIGN.md` (look and
 
 ## Status
 
-No code yet. Phase 0 in `docs/PLAN.md` lists the decisions needed before `flutter create`; Phase 1 then creates the Flutter project in this folder (keep `docs/`, `design/` and this file).
+Phase 1 (project setup) is built: app `Vaqtida`, package `uz.twivdev.vaqtida`, Dart package `vaqtida`. Screens are placeholders. Next: Phase 2 in `docs/PLAN.md` (core logic, pure Dart, tests first).
 
 ## Toolchain (same machine as sfa-mobile)
 
@@ -31,6 +31,7 @@ flutter build apk --release --split-per-abi
 - Bash tool quirks on this machine: a command longer than about 8 KB is silently cut off, and `\\` collapses even inside quoted heredocs. Write large Dart or ARB files, and anything containing a backslash, with the Write tool.
 - What goes on a phone: a release APK, never `app-debug.apk` or an emulator build.
 - `YANDEX_MAPKIT_API_KEY` is the only secret. Use a **separate key** from the SFA one.
+- Fonts in `assets/fonts/` are built by `tool/fonts/make_fonts.py` (needs `pip install fonttools`). Don't replace them with files straight from Google Fonts: Golos Text has no ʻ glyph, and the script adds it.
 
 ## Stack (decided)
 

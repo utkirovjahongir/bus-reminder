@@ -23,6 +23,7 @@ Not Material defaults: no purple seed, no Roboto, no elevation shadows, no stock
 | `signal` | `#FFD23F` | Leave time, primary buttons, selected state. Text on it is `bg` |
 | `tile` | `#2EC4B6` | Secondary accent: bus badges, selected days, "granted", links |
 | `onLight` | `#111311` | Text on `signal` / `tile` / light notification card |
+| `alert` | `#FF8A3D` | Errors and warnings (added in code; the canvas's orange hero option) |
 
 The home hero colour is a tweak on the canvas (`#FFD23F`, `#FF8A3D`, `#2EC4B6`, `#B8F35A`); yellow is the default.
 
@@ -37,7 +38,7 @@ The home hero colour is a tweak on the canvas (`#FFD23F`, `#FF8A3D`, `#2EC4B6`, 
 | Body | Golos Text | 15–17 / 400–600 |
 | Labels | Golos Text | 13 / 600, uppercase section labels with letter-spacing 0.6 |
 
-Both are Google Fonts; bundle them as assets (the app must work offline).
+Both are Google Fonts, bundled as assets (the app must work offline): static cuts made by `tool/fonts/make_fonts.py`, which also gives Golos Text the ʻ glyph it lacks. Countdown and times use tabular figures.
 
 ## Shape and spacing
 

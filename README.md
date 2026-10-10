@@ -1,4 +1,4 @@
-# Avtobus eslatma
+# Vaqtida
 
 Toshkent yo'lovchilari uchun ilova: avtobus bekatga kelishidan oldin **uydan qachon chiqishni** aytadi.
 
@@ -14,6 +14,6 @@ cd ~/StudioProjects/bus-reminder
 claude
 ```
 
-Birinchi so'rov:
+Davom ettirish uchun:
 
-> CLAUDE.md, docs/MVP-REJA.md, docs/DESIGN.md va docs/PLAN.md ni o'qi. Phase 1 dan boshla: Flutter loyihasini shu papkada yarat. Bundle id va ilova nomini boshlashdan oldin mendan so'ra.
+> CLAUDE.md va docs/PLAN.md ni o'qi, keyingi ochiq bosqichdan davom et.

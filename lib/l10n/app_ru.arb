@@ -1,0 +1,30 @@
+{
+  "@@locale": "ru",
+
+  "appTitle": "Vaqtida",
+
+  "tabHome": "Главная",
+  "tabRoutes": "Маршруты",
+  "tabSettings": "Настройки",
+
+  "welcomeTitle": "Не ждите\nна остановке.",
+  "welcomeLead": "Приложение учитывает приход автобуса и ваш путь пешком и подсказывает, когда выходить из дома.",
+  "welcomeStep1": "Выберите остановку и автобус",
+  "welcomeStep2": "Укажите, сколько минут идти до остановки",
+  "welcomeStep3": "Получайте напоминание перед выходом",
+
+  "permissionsTitle": "Чтобы напоминание пришло вовремя",
+
+  "start": "Начать",
+
+  "addRoute": "Добавить маршрут",
+  "homeEmptyTitle": "Маршрутов пока нет",
+  "homeEmptyBody": "Добавьте первый маршрут, а мы напомним, когда выходить.",
+  "newRouteTitle": "Новый маршрут",
+  "comingSoon": "Скоро",
+
+  "languageUz": "Oʻzbekcha",
+  "languageRu": "Русский",
+
+  "minutes": "{count, plural, one{{count} минута} few{{count} минуты} other{{count} минут}}"
+}

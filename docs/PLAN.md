@@ -28,17 +28,17 @@ Settled in this review (don't reopen unless Jahongir does):
 
 ## Phase 1 — Project setup
 
-- [ ] `git init` first. Run `git check-ignore -v docs/murojaat/*` before the first `git add`. First commit: docs and design only
-- [ ] `flutter create --project-name <snake_name> --org <org> --platforms android .` (the folder name has a hyphen, so `--project-name` is required). Keep `docs/`, `design/`, `CLAUDE.md`, `README.md`; merge the generated `.gitignore` into ours
-- [ ] Android Gradle: minSdk 26, Java 17, core library desugaring (flutter_local_notifications needs it), compileSdk as the plugins require
-- [ ] Manifest: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `INTERNET` (map tiles only); the plugin's scheduled-notification, boot and action receivers
-- [ ] Packages via `flutter pub add` (latest at the time; installed: Flutter 3.47.4, Dart 3.13.3): flutter_riverpod, go_router, drift, drift_flutter, flutter_local_notifications, timezone, clock, permission_handler, device_info_plus, package_info_plus, share_plus, intl, flutter_localizations; dev: build_runner, drift_dev, flutter_lints. Added with their phase: yandex_maps_mapkit_lite (5), workmanager (only if Phase 3 asks for it), flutter_launcher_icons and flutter_native_splash (7)
-- [ ] `analysis_options.yaml`: same rule set as sfa-mobile (strict-casts, strict-raw-types, prefer_single_quotes, require_trailing_commas, directives_ordering, unawaited_futures), written fresh
-- [ ] Folders: `lib/domain/` (pure Dart, no Flutter imports: models, planner, recurrence), `lib/data/` (drift, repositories, stops asset), `lib/notifications/`, `lib/core/` (di/providers.dart, theme, time, router, l10n), `lib/features/<screen>/` (Notifier controller + screen)
-- [ ] Theme from DESIGN.md tokens, no seed colour. Bundle static TTFs: Unbounded 500/700/800, Golos Text 400/500/600/700, with their OFL licences registered in `LicenseRegistry`. Check that both fonts have ʻ (U+02BB) and ʼ (U+02BC). Tabular figures for times
-- [ ] l10n: `app_uz.arb` template + `app_ru.arb`, `generate: true`; Russian plurals; own Uzbek date formatter (SPEC §9)
-- [ ] go_router skeleton: onboarding → 3-tab shell → wizard; redirect on `onboardingDone`
-- **Done when:** `flutter analyze` is clean, `flutter test` runs, and the empty themed app opens on a phone from a release APK.
+- [x] `git init` first; `docs/murojaat/` confirmed ignored; first commit holds docs and design only
+- [x] `flutter create --project-name vaqtida --org uz.twivdev --platforms android .`; `.gitignore` merged (generated code and l10n output ignored, as in sfa-mobile)
+- [x] Android Gradle: minSdk 26, Java 17, core library desugaring, compileSdk ≥ 36; dark window and launch background (no white flash)
+- [x] Manifest: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`; the plugin's scheduled-notification, boot and action receivers. `INTERNET` moved to Phase 5 with the map: nothing else needs the network
+- [x] Packages via `flutter pub add`: flutter_riverpod, go_router, drift, drift_flutter, flutter_local_notifications, timezone, clock, permission_handler, device_info_plus, package_info_plus, share_plus, intl, flutter_localizations, flutter_svg (the design's line icons, drawn from the same SVG paths); dev: build_runner, drift_dev, flutter_lints. Added with their phase: yandex_maps_mapkit_lite (5), workmanager (only if Phase 3 asks for it), flutter_launcher_icons and flutter_native_splash (7)
+- [x] `analysis_options.yaml`: same rule set as sfa-mobile, written fresh; `dart format` at the default width, as in sfa-mobile
+- [x] Folders: `lib/core/` (di/providers.dart, theme, time, router, l10n, settings, widgets) and `lib/features/<screen>/`. `lib/domain/`, `lib/data/`, `lib/notifications/` start with Phases 2–4
+- [x] Theme from DESIGN.md tokens, no seed colour; `alert` token added for errors. Static cuts of Unbounded 500/700/800 and Golos Text 400/500/600/700, subset to Latin + Cyrillic (596 KB total), OFL licences on the licences page. **Golos Text had no ʻ (U+02BB)**: the cut maps it to Golos's own ‘ (`tool/fonts/make_fonts.py`). Tabular figures for times
+- [x] l10n: `app_uz.arb` template + `app_ru.arb`, `generate: true`; Russian plurals; own date formatter for both languages (SPEC §9)
+- [x] go_router skeleton: onboarding → 3-tab shell → wizard; redirect on `onboardingDone` (in memory until Phase 4)
+- [~] **Done when:** `flutter analyze` is clean ✓, `flutter test` passes ✓ (6 tests), and the empty themed app opens on a phone from a release APK (waiting for a phone)
 
 ## Phase 2 — Core logic (pure Dart, fully unit-tested)
 
@@ -129,3 +129,4 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 
 - 2026-10-09: project folder created from the planning session (plan, design, letters). No code yet.
 - 2026-10-09: plan reviewed. Added `docs/SPEC.md` (behaviour rules), Phase 0 decisions, the notification spike as a gate, storage for per-trip overrides, screens missing from the design, the OpenStreetMap stops source, release and pilot tasks. Decided: name Vaqtida; "Keyingi avtobus" = per-route interval; development stays on this (personal) computer.
+- 2026-10-10: Phase 0 closed (`uz.twivdev.vaqtida`, stops from OSM). Phase 1 built: project, Android setup, packages, theme, fonts, l10n, router skeleton. Found that Golos Text lacks ʻ; fixed in our font cut.

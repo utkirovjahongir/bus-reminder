@@ -207,4 +207,5 @@ The OSMF guidelines want the credit visible where the data is shown, without a t
 
 - Uzbek Latin first. `oʻ` and `gʻ` use ʻ (U+02BB); the tutuq belgisi (`maʼlumot`) uses ʼ (U+02BC); never an ASCII `'` in UI strings.
 - Uzbek nouns after numbers stay singular ("8 daqiqa"); Russian uses ICU plurals (минута / минуты / минут).
-- Dates use our own Uzbek formatter ("Juma, 9-oktabr"); Russian through `intl`.
+- Dates use our own formatter in both languages ("Juma, 9-oktabr", "Пятница, 9 октября"; `lib/core/time/date_text.dart`): plain Dart with no `intl` date-symbol setup, so the notification isolate can use it.
+- Fonts: Golos Text has no ʻ glyph of its own; the bundled cut adds one (`tool/fonts/make_fonts.py`). Never swap in fonts downloaded straight from Google Fonts.
