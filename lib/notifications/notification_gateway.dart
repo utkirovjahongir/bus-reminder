@@ -1,4 +1,5 @@
 import '../domain/planner/notification_ids.dart';
+import '../l10n/generated/app_localizations.dart';
 
 /// How exactly Android fires a scheduled notification (docs/SPEC.md §4).
 enum ScheduleMode {
@@ -88,6 +89,17 @@ final class NotificationRequest {
 
   /// The notification removes itself then (the bus has come).
   final DateTime? expiresAt;
+
+  NotificationRequest withPayload(String payload) => NotificationRequest(
+    id: id,
+    fireAt: fireAt,
+    channel: channel,
+    title: title,
+    body: body,
+    payload: payload,
+    buttons: buttons,
+    expiresAt: expiresAt,
+  );
 }
 
 final class PendingNotification {
@@ -135,4 +147,7 @@ abstract interface class NotificationGateway {
 
   /// Opens the system "Alarms & reminders" page (Android 12+).
   Future<bool> requestExactAlarms();
+
+  /// Channel names follow the app language (Android settings show them).
+  Future<void> useLanguage(AppLocalizations l10n);
 }

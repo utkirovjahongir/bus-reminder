@@ -22,8 +22,9 @@ final class LocalNotificationsGateway implements NotificationGateway {
   static const _exactNotPermitted = 'exact_alarms_not_permitted';
 
   final FlutterLocalNotificationsPlugin _plugin;
-  final AppLocalizations _l10n;
+  AppLocalizations _l10n;
   tz.Location? _tashkent;
+  bool _channelsCreated = false;
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
@@ -74,6 +75,13 @@ final class LocalNotificationsGateway implements NotificationGateway {
         ),
       );
     }
+    _channelsCreated = true;
+  }
+
+  @override
+  Future<void> useLanguage(AppLocalizations l10n) async {
+    _l10n = l10n;
+    if (_channelsCreated) await createChannels();
   }
 
   @override

@@ -16,7 +16,7 @@ OccurrenceOverride markLeft(Occurrence trip, DateTime now) {
 /// "Keyingi avtobus": this trip moves to the next bus, by the route's
 /// interval or 15 minutes (docs/SPEC.md §3). A Chiqdim on it is cleared:
 /// the user missed the bus.
-OccurrenceOverride nextBus(Occurrence trip) {
+OccurrenceOverride nextBusOverride(Occurrence trip) {
   final base = _overrideOf(trip);
   return OccurrenceOverride(
     routeId: base.routeId,

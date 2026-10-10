@@ -68,13 +68,14 @@ Prove delivery before any screen. The lab screen stays and grows into Diagnostik
 
 ## Phase 4 — Storage and scheduler
 
-- [ ] drift schema v1: `routes`, `stops`, `occurrence_overrides`, `taps`, `settings`. Schema dumps in `drift_schemas/` and a migration test harness from v1
-- [ ] Database opened with `shareAcrossIsolates` so the notification background isolate can write
-- [ ] Stops seeding from the asset by `dataVersion` (SPEC §7)
-- [ ] Repositories (plain constructor-injected classes): routes, stops (search with normalisation), taps, settings
-- [ ] `ReminderScheduler.reconcile(reason)` and all its triggers (SPEC §5)
-- [ ] Permission service: notifications, exact alarm (re-checked on resume), battery optimisation; phone maker via device_info_plus
-- **Done when:** scheduler tests with the fake gateway pass and data survives an app restart.
+- [x] drift schema v1 (`lib/data/db/`): `routes`, `stops`, `occurrence_overrides` (cascade on route delete), `taps` (outlive routes), `settings` (one row). Dates stored as ISO text. `build.yaml` wires `dart run drift_dev make-migrations`; `drift_schemas/app/drift_schema_v1.json` is the first dump (migration tests and steps are generated from the second version on)
+- [x] `AppDatabase.open()` with `shareAcrossIsolates`; the background isolate opens the same database
+- [x] Stops seeding by `dataVersion`; `assets/stops_tashkent.json` is an empty version 0 until Phase 6
+- [x] Repositories: routes (save/pause/archive/restore/delete), overrides, taps (+ CSV), stops (search: Latin/Cyrillic/apostrophe folding, word-prefix), settings (language fixed from the phone on first run)
+- [x] `ReminderScheduler.reconcile` (SPEC §5) and `TripService` (Chiqdim, Keyingi avtobus, Avtobus oʻtdi). Triggers wired: app start, resume, settings changes, notification buttons. Route create/edit/delete/pause call it from the Phase 5 controllers
+- [x] `PermissionService` + `PhoneMaker` (Home banner priority, battery guide per maker)
+- [x] `AppServices` builds the object graph once per isolate; Riverpod providers expose it; tests run the real graph on an in-memory database
+- [x] **Done when:** scheduler tests with the fake gateway pass (idempotent, concurrent, settings changes, permission grant, archive) and data survives closing and reopening the database file. 153 tests.
 
 ## Phase 5 — Screens
 
@@ -135,3 +136,4 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 - 2026-10-10: Phase 0 closed (`uz.twivdev.vaqtida`, stops from OSM). Phase 1 built: project, Android setup, packages, theme, fonts, l10n, router skeleton. Found that Golos Text lacks ʻ; fixed in our font cut.
 - 2026-10-10: Phase 2 done: domain layer and its tests. SPEC refined while coding: Chiqdim drops both reminders of the trip, Keyingi avtobus clears Chiqdim, the Home countdown runs across midnight, "Hozir chiqing" shows for at least a minute when the buffer is 0, a "nothing ahead" Home state.
 - 2026-10-10: Phase 3 code done (112 tests): gateway, channels, reminder text, notification lab, background buttons, test checklist. The release APK is ready for the phone tests; the gate stays open until they pass.
+- 2026-10-10: Phase 4 done (153 tests): drift storage, repositories, reconcile, trip actions from notifications in the background isolate, permission service. A fake gateway that dropped payloads made reconcile look non-idempotent; the real plugin returns them, the fake now does too.

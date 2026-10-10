@@ -136,7 +136,12 @@ Text is built in Dart at scheduling time, in the app's language (not the phone's
 
 Triggers: app start; resume (if the last run is over a minute old); route create, edit, delete, pause; settings change (language, sound, second reminder); notification tap or action; a permission change seen on resume; the WorkManager daily run if Phase 3 keeps it. After a reboot or an app update the plugin restores scheduled alarms natively; the next trigger tops them up.
 
-Idempotent and safe to run twice at once (the background isolate may race the UI): ids are deterministic, so the last run wins with the same result.
+Idempotent and safe to run twice at once (the background isolate may race the UI): ids are deterministic, so the last run wins with the same result. Within one isolate, runs queue behind each other.
+
+- Only ids ≥ 1000 (`NotificationIds.firstRouteId`) are reconcile's; test trips and confirmations below that are never touched.
+- The payload's hash covers time, text, buttons, channel and the **effective** schedule mode (the setting, downgraded to inexact without the permission). So granting the exact-alarm permission, a language change or the Sound switch all reschedule; nothing else does.
+- A resume reconciles when the last run is over a minute old **or** the exact-alarm permission changed since it.
+- Every run and every failed item go to the event log Diagnostika shows.
 
 ## 6. Home
 

@@ -1,0 +1,48 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/settings/app_settings.dart';
+import '../../notifications/notification_gateway.dart';
+import '../../notifications/notification_responder.dart';
+import '../di/providers.dart';
+import '../l10n/app_language.dart';
+
+/// App settings for the UI: synchronous state, written through to the
+/// database. Changes that alter reminders reconcile them (docs/SPEC.md §5).
+class AppSettingsController extends Notifier<AppSettings> {
+  @override
+  AppSettings build() => ref.watch(initialSettingsProvider);
+
+  Future<void> setLanguage(AppLanguage language) async {
+    await ref
+        .read(notificationGatewayProvider)
+        .useLanguage(l10nForCode(language.name));
+    await _update(state.copyWith(language: language), reconcile: 'til');
+  }
+
+  Future<void> completeOnboarding() =>
+      _update(state.copyWith(onboardingDone: true));
+
+  Future<void> setSound(bool on) =>
+      _update(state.copyWith(sound: on), reconcile: 'ovoz');
+
+  Future<void> setSecondReminder(bool on) => _update(
+    state.copyWith(secondReminder: on),
+    reconcile: 'ikkinchi eslatma',
+  );
+
+  /// For new routes only.
+  Future<void> setDefaults({int? bufferMin, int? leadMin}) => _update(
+    state.copyWith(defaultBufferMin: bufferMin, defaultLeadMin: leadMin),
+  );
+
+  Future<void> setScheduleMode(ScheduleMode mode) =>
+      _update(state.copyWith(scheduleMode: mode), reconcile: 'rejim');
+
+  Future<void> _update(AppSettings next, {String? reconcile}) async {
+    state = next;
+    await ref.read(settingsRepositoryProvider).save(next);
+    if (reconcile != null) {
+      await ref.read(reminderSchedulerProvider).reconcile(reconcile);
+    }
+  }
+}

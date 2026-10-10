@@ -1,3 +1,4 @@
+import 'package:vaqtida/l10n/generated/app_localizations.dart';
 import 'package:vaqtida/notifications/event_log.dart';
 import 'package:vaqtida/notifications/notification_gateway.dart';
 
@@ -35,7 +36,12 @@ class FakeGateway implements NotificationGateway {
   @override
   Future<List<PendingNotification>> pending() async => [
     for (final (r, _) in scheduled.values)
-      PendingNotification(id: r.id, title: r.title, body: r.body),
+      PendingNotification(
+        id: r.id,
+        title: r.title,
+        body: r.body,
+        payload: r.payload,
+      ),
   ];
 
   @override
@@ -49,6 +55,12 @@ class FakeGateway implements NotificationGateway {
 
   @override
   Future<bool> requestExactAlarms() async => exactAllowed;
+
+  String? languageTitle;
+
+  @override
+  Future<void> useLanguage(AppLocalizations l10n) async =>
+      languageTitle = l10n.channelRemind;
 }
 
 class MemoryLog implements EventLog {

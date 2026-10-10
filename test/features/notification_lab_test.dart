@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaqtida/app.dart';
 import 'package:vaqtida/core/di/providers.dart';
 import 'package:vaqtida/core/system/system_info.dart';
 import 'package:vaqtida/notifications/notification_gateway.dart';
 
 import '../notifications/fakes.dart';
+import '../support/test_services.dart';
 
 class FakeSystemInfo implements SystemInfo {
   @override
@@ -17,23 +16,19 @@ class FakeSystemInfo implements SystemInfo {
 
   @override
   Future<bool> openAppSettingsPage() async => true;
+
+  @override
+  Future<String> manufacturer() async => 'Xiaomi';
 }
 
 Future<FakeGateway> openLab(WidgetTester tester, {bool exact = true}) async {
-  final gateway = FakeGateway(exactAllowed: exact);
+  final t = await TestServices.create(exactAllowed: exact);
+  addTearDown(t.close);
   tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        deviceLanguageCodeProvider.overrideWithValue('uz'),
-        notificationGatewayProvider.overrideWithValue(gateway),
-        eventLogProvider.overrideWithValue(MemoryLog()),
-        systemInfoProvider.overrideWithValue(FakeSystemInfo()),
-      ],
-      child: const VaqtidaApp(),
-    ),
+    t.app(overrides: [systemInfoProvider.overrideWithValue(FakeSystemInfo())]),
   );
   await tester.pumpAndSettle();
   for (var i = 0; i < 2; i++) {
@@ -44,7 +39,7 @@ Future<FakeGateway> openLab(WidgetTester tester, {bool exact = true}) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('Bildirishnoma sinovi'));
   await tester.pumpAndSettle();
-  return gateway;
+  return t.gateway;
 }
 
 void main() {

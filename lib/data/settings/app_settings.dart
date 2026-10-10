@@ -1,0 +1,63 @@
+import 'package:flutter/foundation.dart';
+
+import '../../core/l10n/app_language.dart';
+import '../../domain/model/bus_route.dart';
+import '../../notifications/notification_gateway.dart';
+
+/// The settings row as the app sees it (docs/SPEC.md §2).
+@immutable
+class AppSettings {
+  const AppSettings({
+    required this.language,
+    this.defaultBufferMin = 2,
+    this.defaultLeadMin = 10,
+    this.sound = true,
+    this.secondReminder = true,
+    this.onboardingDone = false,
+    this.scheduleMode = ScheduleMode.exactAllowWhileIdle,
+    this.lastReconcileAt,
+    this.lastReconcileReason,
+  });
+
+  final AppLanguage language;
+
+  /// For new routes only; saved routes keep their own values.
+  final int defaultBufferMin;
+  final int defaultLeadMin;
+
+  /// Picks the sounding or the silent channel pair.
+  final bool sound;
+
+  /// "Hozir chiqing" at leave time.
+  final bool secondReminder;
+  final bool onboardingDone;
+  final ScheduleMode scheduleMode;
+  final DateTime? lastReconcileAt;
+  final String? lastReconcileReason;
+
+  AppSettings copyWith({
+    AppLanguage? language,
+    int? defaultBufferMin,
+    int? defaultLeadMin,
+    bool? sound,
+    bool? secondReminder,
+    bool? onboardingDone,
+    ScheduleMode? scheduleMode,
+  }) => AppSettings(
+    language: language ?? this.language,
+    defaultBufferMin: (defaultBufferMin ?? this.defaultBufferMin).clamp(
+      RouteLimits.bufferMin,
+      RouteLimits.bufferMax,
+    ),
+    defaultLeadMin: (defaultLeadMin ?? this.defaultLeadMin).clamp(
+      RouteLimits.leadMin,
+      RouteLimits.leadMax,
+    ),
+    sound: sound ?? this.sound,
+    secondReminder: secondReminder ?? this.secondReminder,
+    onboardingDone: onboardingDone ?? this.onboardingDone,
+    scheduleMode: scheduleMode ?? this.scheduleMode,
+    lastReconcileAt: lastReconcileAt,
+    lastReconcileReason: lastReconcileReason,
+  );
+}

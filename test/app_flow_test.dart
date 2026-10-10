@@ -1,27 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaqtida/app.dart';
-import 'package:vaqtida/core/di/providers.dart';
 
-Future<void> pumpApp(
+import 'support/test_services.dart';
+
+Future<TestServices> pumpApp(
   WidgetTester tester, {
   required String phoneLanguage,
 }) async {
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [deviceLanguageCodeProvider.overrideWithValue(phoneLanguage)],
-      child: const VaqtidaApp(),
-    ),
-  );
+  final t = await TestServices.create(phoneLanguage: phoneLanguage);
+  addTearDown(t.close);
+  await tester.pumpWidget(t.app());
   await tester.pumpAndSettle();
+  return t;
 }
 
 void main() {
   testWidgets('onboarding leads to the tabs, and the wizard opens over them', (
     tester,
   ) async {
-    await pumpApp(tester, phoneLanguage: 'uz');
+    final t = await pumpApp(tester, phoneLanguage: 'uz');
 
     expect(find.text('Bekatda\nkutmang.'), findsOneWidget);
     await tester.tap(find.text('Boshlash'));
@@ -33,6 +30,9 @@ void main() {
 
     expect(find.text('Hali yoʻnalish yoʻq'), findsOneWidget);
     expect(find.text('Asosiy'), findsOneWidget);
+    // Survives a restart: it is in the database, not only in memory.
+    final stored = await t.services.settings.load(deviceLanguageCode: 'uz');
+    expect(stored.onboardingDone, isTrue);
 
     await tester.tap(find.text('Sozlamalar'));
     await tester.pumpAndSettle();

@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/di/providers.dart';
 import '../../core/time/date_text.dart';
+import '../../domain/planner/notification_ids.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../notifications/notification_gateway.dart';
 import '../../notifications/notification_responder.dart';
@@ -72,7 +73,7 @@ class NotificationLabController extends Notifier<NotificationLabState> {
   static const delays = [1, 2, 5, 15, 60, 120];
 
   /// Test trips use ids below 1000; route reminders are never touched here.
-  static bool isTestId(int id) => id < 1000;
+  static bool isTestId(int id) => id < NotificationIds.firstRouteId;
 
   @override
   NotificationLabState build() => const NotificationLabState();

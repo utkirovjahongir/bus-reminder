@@ -1,0 +1,13 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # ISO-8601 text keeps the zone and sub-second precision.
+          store_date_time_values_as_text: true
+          # `dart run drift_dev make-migrations` keeps a schema dump per
+          # version and writes migration tests (docs/PLAN.md, Phase 4).
+          databases:
+            app: lib/data/db/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

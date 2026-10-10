@@ -16,6 +16,10 @@ class SystemInfo {
         'Vaqtida ${app.version}+${app.buildNumber}';
   }
 
+  /// As Android reports it: "Xiaomi", "samsung", "TECNO"…
+  Future<String> manufacturer() async =>
+      (await DeviceInfoPlugin().androidInfo).manufacturer;
+
   /// Whether Android exempts the app from battery optimisation.
   Future<bool> batteryUnrestricted() =>
       Permission.ignoreBatteryOptimizations.isGranted;

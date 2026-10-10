@@ -12,7 +12,7 @@ Read first: `docs/MVP-REJA.md` (product plan, Uzbek), `docs/DESIGN.md` (look and
 
 ## Status
 
-Phases 1–2 are built and Phase 3 code is in: app `Vaqtida` (`uz.twivdev.vaqtida`, Dart package `vaqtida`), the pure-Dart domain in `lib/domain/`, the notification layer in `lib/notifications/` and the notification lab (Settings → Bildirishnoma sinovi). Other screens are placeholders. Next: run `docs/TEST-CHECKLIST.md` on real phones (Phase 3 gate), then Phase 4.
+Phases 1, 2 and 4 are built and Phase 3 code is in: app `Vaqtida` (`uz.twivdev.vaqtida`, Dart package `vaqtida`); pure-Dart domain in `lib/domain/`; drift storage and repositories in `lib/data/`; notifications, reconcile and trip actions in `lib/notifications/`; the object graph in `lib/core/di/app_services.dart`; the notification lab (Settings → Bildirishnoma sinovi). Screens other than the lab are placeholders. Open: run `docs/TEST-CHECKLIST.md` on real phones (Phase 3 gate). Next: Phase 5 screens.
 
 ## Toolchain (same machine as sfa-mobile)
 
@@ -21,7 +21,8 @@ The Flutter SDK is **not on PATH**. In Git Bash:
 ```bash
 export PATH="/c/Users/JeyKey/dev/flutter/bin:$PATH"
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build      # drift code; the old --delete-conflicting-outputs flag is gone
+dart run drift_dev make-migrations  # after any schema change, with a schemaVersion bump
 flutter analyze        # must stay clean
 flutter test
 flutter run --dart-define=YANDEX_MAPKIT_API_KEY=<key>

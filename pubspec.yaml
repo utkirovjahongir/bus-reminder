@@ -38,6 +38,8 @@ flutter:
   generate: true
 
   assets:
+    # Bus stops; empty until the OpenStreetMap import (docs/PLAN.md, Phase 6).
+    - assets/stops_tashkent.json
     # Font licences, shown on the licences page (lib/core/theme/font_licenses.dart).
     - assets/fonts/Unbounded-OFL.txt
     - assets/fonts/GolosText-OFL.txt

@@ -70,5 +70,6 @@
   "labShare": "Поделиться отчётом",
   "labTestStop": "Тест",
   "testLeftConfirmed": "Отмечено: выхожу. «Выходите сейчас» отменено.",
-  "testNextBusConfirmed": "Следующий автобус: напоминание перенесено на {time}."
+  "testNextBusConfirmed": "Следующий автобус: напоминание перенесено на {time}.",
+  "nextBusConfirmed": "Автобус {bus} в {busTime}. Выходите в {leaveTime}."
 }

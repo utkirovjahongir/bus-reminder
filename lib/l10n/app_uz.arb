@@ -104,5 +104,14 @@
   "@labTestStop": { "description": "Stop name in test reminders, so nobody mistakes them for real ones." },
   "testLeftConfirmed": "Chiqdim belgilandi, “Hozir chiqing” bekor qilindi.",
   "testNextBusConfirmed": "Keyingi avtobus: eslatma {time} ga koʻchirildi.",
+  "nextBusConfirmed": "{bus}-avtobus {busTime} da. {leaveTime} da chiqing.",
+  "@nextBusConfirmed": {
+    "description": "After Keyingi avtobus on a route reminder.",
+    "placeholders": {
+      "bus": { "type": "String" },
+      "busTime": { "type": "String" },
+      "leaveTime": { "type": "String" }
+    }
+  },
   "@testNextBusConfirmed": { "placeholders": { "time": { "type": "String" } } }
 }

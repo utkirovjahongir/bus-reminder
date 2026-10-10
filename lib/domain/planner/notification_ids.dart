@@ -27,8 +27,12 @@ enum NotificationKind {
 }
 
 abstract final class NotificationIds {
-  /// The test reminder ("Sinov eslatmasi"). Ids below 1000 are ours.
+  /// The test reminder ("Sinov eslatmasi"). Ids below [firstRouteId] are
+  /// reserved for the app itself; reconcile never touches them.
   static const testReminder = 1;
+
+  /// The smallest id a route reminder can have (route 1).
+  static const firstRouteId = 1000;
 
   /// The largest route id whose notification ids still fit a 32-bit int.
   static const maxRouteId = 2147482;
