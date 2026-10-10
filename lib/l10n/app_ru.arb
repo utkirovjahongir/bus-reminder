@@ -47,6 +47,7 @@
   "labNotifications": "Уведомления",
   "labExactAlarms": "Точные будильники",
   "labBattery": "Ограничение батареи",
+  "labMapOpens": "Карта открывалась: {count, plural, one{{count} раз} few{{count} раза} many{{count} раз} other{{count} раза}}",
   "labGranted": "Есть",
   "labMissing": "Нет",
   "labBatteryFree": "Без ограничений",

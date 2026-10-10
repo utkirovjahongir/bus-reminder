@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/di/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/widgets/app_chip.dart';
@@ -97,6 +98,13 @@ class _NotificationLabScreenState extends ConsumerState<NotificationLabScreen> {
             const SizedBox(height: 8),
             Text(
               state.device,
+              style: AppText.label.copyWith(fontWeight: FontWeight.w400),
+            ),
+            // The pilot's MapKit use (docs/SPEC.md §7).
+            Text(
+              l10n.labMapOpens(
+                ref.watch(appSettingsProvider.select((s) => s.mapOpens)),
+              ),
               style: AppText.label.copyWith(fontWeight: FontWeight.w400),
             ),
             const SizedBox(height: 24),

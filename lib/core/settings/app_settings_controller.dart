@@ -51,6 +51,10 @@ class AppSettingsController extends Notifier<AppSettings> {
   Future<void> markLocationAsked() =>
       _update(state.copyWith(locationAsked: true));
 
+  /// One more opening of the stop map (pilot metric).
+  Future<void> countMapOpen() =>
+      _update(state.copyWith(mapOpens: state.mapOpens + 1));
+
   Future<void> _update(AppSettings next, {String? reconcile}) async {
     state = next;
     await ref.read(settingsRepositoryProvider).save(next);

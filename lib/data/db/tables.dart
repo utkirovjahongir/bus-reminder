@@ -120,6 +120,10 @@ class Settings extends Table {
   BoolColumn get locationAsked =>
       boolean().withDefault(const Constant(false))();
 
+  /// Schema v5. How many times the stop map was opened, for the pilot (to
+  /// compare with the MapKit key's limits); Diagnostika shows it.
+  IntColumn get mapOpens => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

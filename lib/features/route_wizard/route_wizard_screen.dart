@@ -136,6 +136,10 @@ class _StopStepState extends ConsumerState<_StopStep> {
       widget.draft.busNumber.isNotEmpty &&
       !widget.draft.stopBuses.contains(widget.draft.busNumber);
 
+  // Editing starts without the map, so changing only the time never loads
+  // MapKit (docs/SPEC.md §7); "Boshqa bekat" opens it.
+  late bool _mapWanted = widget.draft.isNew;
+
   // The map layout (docs/SPEC.md §7): search over the map, the chosen stop
   // in a panel at the bottom whose height the map keeps clear.
   final _searchFocus = FocusNode();
@@ -161,6 +165,20 @@ class _StopStepState extends ConsumerState<_StopStep> {
     super.dispose();
   }
 
+  /// "Boshqa bekat": opens the map when this build has one (the stop stays
+  /// chosen there); otherwise back to the search list.
+  void _changeStop() {
+    final hasMap =
+        ref.read(stopMapBuilderProvider) != null &&
+        (ref.read(stopsAvailableProvider).value ?? false);
+    if (hasMap && !_mapWanted) {
+      if (widget.draft.freeText) _c.clearStop();
+      setState(() => _mapWanted = true);
+      return;
+    }
+    _c.clearStop();
+  }
+
   void _pick(Stop stop, AppLanguage language) {
     _c.pickStop(stop, language.name);
     _query.clear();
@@ -179,7 +197,7 @@ class _StopStepState extends ConsumerState<_StopStep> {
     final chosen = d.stopName.isNotEmpty && !d.freeText;
     final buildMap = ref.watch(stopMapBuilderProvider);
     final hasStops = ref.watch(stopsAvailableProvider).value ?? false;
-    if (buildMap != null && hasStops && !d.freeText) {
+    if (buildMap != null && hasStops && !d.freeText && _mapWanted) {
       return _mapStep(buildMap, d, l10n, language);
     }
 
@@ -252,7 +270,7 @@ class _StopStepState extends ConsumerState<_StopStep> {
             ),
           ),
           TextButton(
-            onPressed: _c.clearStop,
+            onPressed: _changeStop,
             style: TextButton.styleFrom(foregroundColor: AppColors.tile),
             child: Text(l10n.stopChange),
           ),
@@ -583,7 +601,7 @@ class _StopStepState extends ConsumerState<_StopStep> {
       TextLinkButton(
         label: l10n.stopChange,
         color: AppColors.tile,
-        onPressed: _c.clearStop,
+        onPressed: _changeStop,
       ),
   ];
 

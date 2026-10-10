@@ -35,16 +35,28 @@ final class FileEventLog implements EventLog {
   Future<File> get _file async =>
       File('${(await _directory()).path}${Platform.pathSeparator}$fileName');
 
+  /// Writes in this isolate, one after another. Dart's append mode seeks to
+  /// the end and then writes, so two lines added at once could land on the
+  /// same offset and one was lost (seen on the emulator, 2026-10-11).
+  static Future<void> _writes = Future.value();
+
   @override
-  Future<void> add(String event) async {
+  Future<void> add(String event) {
     final now = _clock.now();
     final seconds = (now.toUtc().second).toString().padLeft(2, '0');
     final line = '${Tashkent.dateOf(now)} ${clockTime(now)}:$seconds $event';
-    await (await _file).writeAsString(
-      '$line\n',
-      mode: FileMode.append,
-      flush: true,
+    final write = _writes.then(
+      (_) async => (await _file).writeAsString(
+        '$line\n',
+        mode: FileMode.append,
+        flush: true,
+      ),
     );
+    _writes = write.then(
+      (_) {},
+      onError: (Object _) {},
+    ); // a failure ends there
+    return write;
   }
 
   @override

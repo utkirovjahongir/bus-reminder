@@ -29,6 +29,14 @@ void main() {
     ]);
   });
 
+  test('lines added at the same moment all stay', () async {
+    // Without the write queue some of these landed on the same offset.
+    await Future.wait([for (var i = 0; i < 20; i++) log.add('at once $i')]);
+    final lines = await log.read();
+    expect(lines, hasLength(20));
+    expect({for (final l in lines) l.split(' ').last}, hasLength(20));
+  });
+
   test('keeps the last lines only', () async {
     for (var i = 0; i < FileEventLog.maxLines + 5; i++) {
       await log.add('e$i');

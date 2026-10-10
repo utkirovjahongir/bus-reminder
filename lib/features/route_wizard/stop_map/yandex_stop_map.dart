@@ -17,6 +17,7 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../domain/geo/geo.dart';
 import '../../../domain/model/stop.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../notifications/event_log.dart';
 import 'stop_map.dart';
 import 'stop_markers.dart';
 
@@ -29,6 +30,20 @@ Future<void> _startMapkit(String languageCode) =>
       apiKey: MapConfig.mapkitKey,
       locale: languageCode == 'ru' ? 'ru_RU' : 'uz_UZ',
     );
+
+/// Tiles kept on the phone: an area seen once is not downloaded again
+/// (docs/SPEC.md §7, using MapKit as little as possible).
+const _tileCacheBytes = 100 * 1024 * 1024;
+bool _cacheSet = false;
+
+/// Yandex's own POIs and transit stops off: the only stops on the map are
+/// ours, and nothing Yandex-specific is there to tap.
+const _mapStyle = '''
+[
+  {"tags": {"any": ["poi"]}, "stylers": {"visibility": "off"}},
+  {"tags": {"any": ["transit_stop"]}, "stylers": {"visibility": "off"}}
+]
+''';
 
 /// Step 1's map: our OSM stops as markers on a Yandex basemap, the chosen
 /// stop in front, the camera following it (docs/SPEC.md §7, design 05).
@@ -134,11 +149,39 @@ class _YandexStopMapState extends ConsumerState<YandexStopMap> {
         mk.LogoVerticalAlignment.Bottom,
       ),
     );
+    final log = ref.read(eventLogProvider);
+    if (!map.setMapStyle(_mapStyle)) unawaited(log.add('xarita: uslub yoʻq'));
+    _limitTileCache(log);
+    unawaited(ref.read(appSettingsProvider.notifier).countMapOpen());
+    unawaited(log.add('xarita: ochildi'));
     window.addSizeChangedListener(_size);
     _applyInsets();
     _stopLayer = map.mapObjects.addCollection()..addTapListener(_taps);
     map.addCameraListener(_camera);
     unawaited(_start());
+  }
+
+  /// Once per process; the result goes to the event log.
+  void _limitTileCache(EventLog log) {
+    if (_cacheSet) return;
+    _cacheSet = true;
+    String mb(int? bytes) => '${((bytes ?? 0) / 1048576).round()} MB';
+    final storage = mapkit.storageManager;
+    storage.setMaxTileStorageSize(
+      mk.StorageManagerSizeListener(
+        // Read the limit back, so the log shows what MapKit really keeps.
+        onSuccess: (_) => storage.maxTileStorageSize(
+          mk.StorageManagerSizeListener(
+            onSuccess: (limit) =>
+                unawaited(log.add('xarita: kesh chegarasi ${mb(limit)}')),
+            onError: (error) =>
+                unawaited(log.add('xarita: kesh xatosi $error')),
+          ),
+        ),
+        onError: (error) => unawaited(log.add('xarita: kesh xatosi $error')),
+      ),
+      limit: _tileCacheBytes,
+    );
   }
 
   Future<void> _start() async {

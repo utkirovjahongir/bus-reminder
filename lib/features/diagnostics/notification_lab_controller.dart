@@ -151,6 +151,7 @@ class NotificationLabController extends Notifier<NotificationLabState> {
       '${l10n.labNotifications}: ${yesNo(state.notificationsOn)}',
       '${l10n.labExactAlarms}: ${yesNo(state.exactAllowed)}',
       '${l10n.labBattery}: ${state.batteryUnrestricted == true ? l10n.labBatteryFree : l10n.labBatteryLimited}',
+      l10n.labMapOpens(ref.read(appSettingsProvider).mapOpens),
       '',
       '${l10n.labPending}: ${state.pending.length}',
       for (final p in state.pending) '#${p.id} ${p.title ?? ''}',

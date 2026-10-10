@@ -34,9 +34,11 @@ BusRoute route({
   DateTime? archivedAt,
   String stopName = 'Novza',
   String busNumber = '51',
+  String? stopId,
 }) => BusRoute(
   id: id,
   name: name,
+  stopId: stopId,
   stopName: stopName,
   busNumber: busNumber,
   busTime: busTime,

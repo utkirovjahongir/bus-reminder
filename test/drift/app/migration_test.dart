@@ -12,6 +12,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -188,6 +189,47 @@ void main() {
       newVersion: 4,
       createOld: v3.DatabaseAtV3.new,
       createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insert(oldDb.settings, before),
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.settings).get(), [after]);
+      },
+    );
+  });
+  test('v4 → v5 keeps what it had; no map openings yet', () async {
+    const before = v4.SettingsData(
+      id: 1,
+      language: 'uz',
+      defaultBufferMin: 3,
+      defaultLeadMin: 10,
+      sound: 1,
+      secondReminder: 0,
+      onboardingDone: 1,
+      scheduleMode: 'exactAllowWhileIdle',
+      stopsDataVersion: 2,
+      mapNight: 1,
+      locationAsked: 1,
+    );
+    const after = v5.SettingsData(
+      id: 1,
+      language: 'uz',
+      defaultBufferMin: 3,
+      defaultLeadMin: 10,
+      sound: 1,
+      secondReminder: 0,
+      onboardingDone: 1,
+      scheduleMode: 'exactAllowWhileIdle',
+      stopsDataVersion: 2,
+      mapNight: 1,
+      locationAsked: 1,
+      mapOpens: 0,
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 4,
+      newVersion: 5,
+      createOld: v4.DatabaseAtV4.new,
+      createNew: v5.DatabaseAtV5.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, oldDb) => batch.insert(oldDb.settings, before),
       validateItems: (newDb) async {

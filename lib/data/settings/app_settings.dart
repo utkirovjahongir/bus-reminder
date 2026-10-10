@@ -20,6 +20,7 @@ class AppSettings {
     this.phone,
     this.mapNight = true,
     this.locationAsked = false,
+    this.mapOpens = 0,
   });
 
   final AppLanguage language;
@@ -47,6 +48,9 @@ class AppSettings {
   /// The app asked for location once by itself (docs/SPEC.md §7).
   final bool locationAsked;
 
+  /// Stop map openings so far (pilot metric, docs/SPEC.md §7).
+  final int mapOpens;
+
   AppSettings copyWith({
     AppLanguage? language,
     int? defaultBufferMin,
@@ -58,6 +62,7 @@ class AppSettings {
     String? phone,
     bool? mapNight,
     bool? locationAsked,
+    int? mapOpens,
   }) => AppSettings(
     language: language ?? this.language,
     defaultBufferMin: (defaultBufferMin ?? this.defaultBufferMin).clamp(
@@ -75,6 +80,7 @@ class AppSettings {
     phone: phone ?? this.phone,
     mapNight: mapNight ?? this.mapNight,
     locationAsked: locationAsked ?? this.locationAsked,
+    mapOpens: mapOpens ?? this.mapOpens,
     lastReconcileAt: lastReconcileAt,
     lastReconcileReason: lastReconcileReason,
   );

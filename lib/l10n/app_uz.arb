@@ -75,6 +75,11 @@
   "labNotifications": "Bildirishnomalar",
   "labExactAlarms": "Aniq vaqtli signal",
   "labBattery": "Batareya cheklovi",
+  "labMapOpens": "Xarita ochilgan: {count} marta",
+  "@labMapOpens": {
+    "description": "Diagnostika: how many times the stop map was opened, to compare with the MapKit key limits.",
+    "placeholders": { "count": { "type": "int" } }
+  },
   "labGranted": "Bor",
   "labMissing": "Yoʻq",
   "labBatteryFree": "Cheklanmagan",

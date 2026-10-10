@@ -1,9 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaqtida/app.dart';
+import 'package:vaqtida/core/di/providers.dart';
+import 'package:vaqtida/core/router/app_router.dart';
 import 'package:vaqtida/data/stops/stops_asset.dart';
 import 'package:vaqtida/domain/model/stop.dart';
 import 'package:vaqtida/features/route_wizard/stop_map/stop_map.dart';
 
+import '../domain/fixtures.dart';
 import '../support/test_services.dart';
 
 /// Step 1 with the map (docs/SPEC.md §7) on a fake map: what the step gives
@@ -64,6 +71,7 @@ Future<TestServices> openWizard(
   WidgetTester tester, {
   bool notifications = true,
   bool onboarded = true,
+  bool openNew = true,
 }) async {
   final t = await TestServices.create();
   addTearDown(t.close);
@@ -85,7 +93,7 @@ Future<TestServices> openWizard(
     ),
   );
   await tester.pumpAndSettle();
-  if (onboarded) await tap(tester, 'Yoʻnalish qoʻshish');
+  if (onboarded && openNew) await tap(tester, 'Yoʻnalish qoʻshish');
   return t;
 }
 
@@ -183,6 +191,30 @@ void main() {
     expect((await t.storedSettings()).locationAsked, isTrue);
     expect(find.text('Berildi'), findsNWidgets(3));
   });
+  appTest('editing opens without the map; "Boshqa bekat" brings it', (
+    tester,
+  ) async {
+    final t = await openWizard(tester, onboarded: true, openNew: false);
+    final id = await t.services.routes.save(
+      route(id: 0, stopId: 'osm:n1', stopName: 'Novza', busNumber: '67'),
+      now: tk(friday, 7, 0),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(VaqtidaApp)),
+    );
+    unawaited(container.read(routerProvider).push(AppRoutes.editRoute(id)));
+    await tester.pumpAndSettle();
+
+    // No map: changing only the time never loads MapKit.
+    expect(find.textContaining('map '), findsNothing);
+    expect(find.text('Novza bekatidan oʻtadigan avtobuslar'), findsOneWidget);
+
+    await tap(tester, 'Boshqa bekat');
+    expect(find.text('map osm:n1 night'), findsOneWidget); // at its stop
+    expect(find.text('Novza bekatidan oʻtadigan avtobuslar'), findsOneWidget);
+    expect(find.text('Yoʻnalish nomi'), findsOneWidget); // the panel
+  });
+
   group('location when the map opens', () {
     test('already allowed: shown, nothing asked', () async {
       final system = FakeSystemInfo()..locationAllowed = true;

@@ -47,6 +47,7 @@ final class SettingsRepository {
           phone: Value(s.phone),
           mapNight: Value(s.mapNight),
           locationAsked: Value(s.locationAsked),
+          mapOpens: Value(s.mapOpens),
         ),
       );
 
@@ -81,5 +82,6 @@ final class SettingsRepository {
     phone: r.phone,
     mapNight: r.mapNight,
     locationAsked: r.locationAsked,
+    mapOpens: r.mapOpens,
   );
 }

@@ -40,6 +40,7 @@ void main() {
     expect(report, contains('Xiaomi Phone'));
     expect(report, contains('reconcile: '));
     expect(report, contains('id,kind,at,route_id'));
+    expect(report, contains('Xarita ochilgan: 0 marta'));
   });
 
   appTest('shows the phone and its permissions', (tester) async {
@@ -47,6 +48,7 @@ void main() {
     expect(find.text('Xiaomi Phone · Android 14 (API 34)'), findsOneWidget);
     expect(find.text('Bor'), findsNWidgets(2)); // notifications, exact alarms
     expect(find.text('Cheklangan'), findsOneWidget); // battery
+    expect(find.text('Xarita ochilgan: 0 marta'), findsOneWidget);
     expect(find.text('Hozircha yoʻq'), findsNWidgets(2)); // pending, log
   });
 

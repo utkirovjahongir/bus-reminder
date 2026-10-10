@@ -207,6 +207,11 @@ After `busAt` the hero moves to the next occurrence. Skipped occurrences are nev
 - **Tap a marker** = pick that stop, exactly like a search result (name and direction in the app language, its buses). Both sides of a road are markers; the panel shows `towards`.
 - **Location (optional):** the map asks for "while using the app" location by itself once, the first time it ever opens (`settings.locationAsked`, schema v4; asking from the Ruxsatlar card counts too); after that only the locate button asks. Allowed: the map opens at the user's position (unless editing a route, which opens at its stop) and the locate button flies there (zoom 16). The user is a 14 dp `text` dot with a 3 dp `tile` ring (design 05) and a faint `tile` accuracy circle, not MapKit's arrow. Denied, or no fix in 10 s after a tap: a one-line note, nothing else changes. The position is never stored. Ruxsatlar shows the same permission as an optional card, only in builds with the map.
 - **APK:** MapKit adds a 20–30 MB native library per ABI, so release builds keep only the ABIs `--target-platform` names and store native libraries compressed (the pilot APK with the map: 40 MB).
+- **Using MapKit as little as possible (2026-10-11):**
+  - Editing a route opens step 1 without the map: the stop, its buses and the name, as without a key. "Boshqa bekat" opens the map at the current stop. Most edits (time, days) never load MapKit.
+  - The tile cache is raised to 100 MB (`StorageManager.setMaxTileStorageSize`), so an area seen once is not downloaded again.
+  - A map style hides Yandex's own POIs and transit stops (`tags: poi, transit_stop`): the only stops on the map are ours, and nothing Yandex-specific is there to tap.
+  - Every map opening is counted (`settings.mapOpens`, schema v5) and written to the event log; Diagnostika and its shared report show the count, to compare with the key's limits in the Yandex developer console during the pilot.
 
 ### OpenStreetMap attribution
 
