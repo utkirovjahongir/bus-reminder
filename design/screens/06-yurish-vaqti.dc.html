@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Yurish vaqti</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=Unbounded:wght@500;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFD23F}a:hover{color:#FFE27A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #111311; color: #F2F4EF; font-family: 'Golos Text', sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="padding: 24px 16px 12px; display: flex; align-items: center; gap: 12px">
+    <a href="Bekat.dc.html" aria-label="Orqaga" style="width: 44px; height: 44px; border-radius: 14px; background: #1C201C; border: 1px solid #2B302B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #F2F4EF">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 13px; color: #A3ABA3">Yangi yo'nalish · 2 / 3</div>
+      <div style="font-size: 18px; font-weight: 700">Yurish vaqti</div>
+    </div>
+  </div>
+
+  <div style="margin: 8px 16px 0; background: #1C201C; border: 1px solid #2B302B; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+    <div style="font-size: 15px; color: #A3ABA3; text-align: center">Uydan Novza bekatigacha necha daqiqa yurasiz?</div>
+    <div style="display: flex; align-items: center; gap: 18px">
+      <button type="button" onClick="{{walkDown}}" aria-label="Kamaytirish" style="width: 56px; height: 56px; border-radius: 18px; border: 1px solid #2B302B; background: #111311; color: #F2F4EF; font-size: 26px; font-weight: 600">−</button>
+      <div style="display: flex; flex-direction: column; align-items: center; min-width: 120px">
+        <div style="font-family: 'Unbounded', sans-serif; font-size: 72px; font-weight: 800; letter-spacing: -3px; line-height: 1; color: #FFD23F">{{walk}}</div>
+        <div style="font-size: 14px; color: #A3ABA3">daqiqa</div>
+      </div>
+      <button type="button" onClick="{{walkUp}}" aria-label="Ko'paytirish" style="width: 56px; height: 56px; border-radius: 18px; border: none; background: #FFD23F; color: #111311; font-size: 26px; font-weight: 700">+</button>
+    </div>
+  </div>
+
+  <div style="margin: 12px 16px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <div style="background: #1C201C; border: 1px solid #2B302B; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-size: 13px; color: #A3ABA3">Bekatda zaxira</div>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <button type="button" onClick="{{bufDown}}" aria-label="Zaxirani kamaytirish" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #2B302B; background: #111311; color: #F2F4EF; font-size: 20px">−</button>
+        <div style="font-family: 'Unbounded', sans-serif; font-size: 22px; font-weight: 700">{{buf}}<span style="font-family: 'Golos Text', sans-serif; font-size: 13px; font-weight: 500; color: #A3ABA3"> daq</span></div>
+        <button type="button" onClick="{{bufUp}}" aria-label="Zaxirani ko'paytirish" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #2B302B; background: #111311; color: #F2F4EF; font-size: 20px">+</button>
+      </div>
+    </div>
+    <div style="background: #1C201C; border: 1px solid #2B302B; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-size: 13px; color: #A3ABA3">Eslatma oldidan</div>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <button type="button" onClick="{{leadDown}}" aria-label="Eslatma vaqtini kamaytirish" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #2B302B; background: #111311; color: #F2F4EF; font-size: 20px">−</button>
+        <div style="font-family: 'Unbounded', sans-serif; font-size: 22px; font-weight: 700">{{lead}}<span style="font-family: 'Golos Text', sans-serif; font-size: 13px; font-weight: 500; color: #A3ABA3"> daq</span></div>
+        <button type="button" onClick="{{leadUp}}" aria-label="Eslatma vaqtini ko'paytirish" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #2B302B; background: #111311; color: #F2F4EF; font-size: 20px">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin: 18px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 600; color: #A3ABA3; letter-spacing: 0.6px; text-transform: uppercase">Masalan, 51-avtobus 08:20 da kelsa</div>
+    <div style="display: flex; align-items: stretch; gap: 6px">
+      <div style="flex: 1; border-radius: 16px; border: 1.5px solid #2EC4B6; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 12px; color: #A3ABA3">Eslatma</div>
+        <div style="font-family: 'Unbounded', sans-serif; font-size: 17px; font-weight: 700; color: #2EC4B6">{{remindAt}}</div>
+      </div>
+      <div style="flex: 1; border-radius: 16px; background: #FFD23F; color: #111311; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 12px; font-weight: 500">Chiqish</div>
+        <div style="font-family: 'Unbounded', sans-serif; font-size: 17px; font-weight: 700">{{leaveAt}}</div>
+      </div>
+      <div style="flex: 1; border-radius: 16px; background: #1C201C; border: 1px solid #2B302B; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 12px; color: #A3ABA3">Avtobus</div>
+        <div style="font-family: 'Unbounded', sans-serif; font-size: 17px; font-weight: 700">08:20</div>
+      </div>
+    </div>
+    <div style="font-size: 13px; line-height: 1.4; color: #A3ABA3">Chiqish = avtobus vaqti − yurish − zaxira. Keyinroq yurish vaqtini ilova o'zi hisoblaydigan qilamiz.</div>
+  </div>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 28px">
+    <a href="Takrorlash.dc.html" style="height: 56px; border-radius: 18px; background: #FFD23F; color: #111311; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; text-decoration: none">Keyingi</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { walk: 7, buf: 2, lead: 10 };
+  }
+  renderVals() {
+    const s = this.state;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const bus = 8 * 60 + 20;
+    const leave = bus - s.walk - s.buf;
+    return {
+      walk: s.walk,
+      buf: s.buf,
+      lead: s.lead,
+      leaveAt: fmt(leave),
+      remindAt: fmt(leave - s.lead),
+      walkUp: () => this.setState({ walk: clamp(s.walk + 1, 1, 60) }),
+      walkDown: () => this.setState({ walk: clamp(s.walk - 1, 1, 60) }),
+      bufUp: () => this.setState({ buf: clamp(s.buf + 1, 0, 15) }),
+      bufDown: () => this.setState({ buf: clamp(s.buf - 1, 0, 15) }),
+      leadUp: () => this.setState({ lead: clamp(s.lead + 5, 5, 30) }),
+      leadDown: () => this.setState({ lead: clamp(s.lead - 5, 5, 30) })
+    };
+  }
+}
+</script>
+</body>
+</html>

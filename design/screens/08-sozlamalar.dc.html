@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Sozlamalar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=Unbounded:wght@500;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFD23F}a:hover{color:#FFE27A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #111311; color: #F2F4EF; font-family: 'Golos Text', sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="padding: 28px 20px 16px">
+    <h1 style="margin: 0; font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.5px">Sozlamalar</h1>
+  </div>
+
+  <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="padding: 0 4px; font-size: 13px; font-weight: 600; color: #A3ABA3; letter-spacing: 0.6px; text-transform: uppercase">Til</div>
+      <div style="display: flex; gap: 6px; background: #1C201C; border: 1px solid #2B302B; border-radius: 16px; padding: 4px">
+        <sc-for list="{{langs}}" as="l" hint-placeholder-count="2">
+          <button type="button" onClick="{{l.pick}}" aria-pressed="{{l.pressed}}" style="{{l.style}}">{{l.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="padding: 0 4px; font-size: 13px; font-weight: 600; color: #A3ABA3; letter-spacing: 0.6px; text-transform: uppercase">Standart qiymatlar</div>
+      <div style="background: #1C201C; border: 1px solid #2B302B; border-radius: 20px; overflow: hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 16px; min-height: 56px; border-bottom: 1px solid #2B302B">
+          <div style="font-size: 15px">Bekatda zaxira</div>
+          <div style="font-family: 'Unbounded', sans-serif; font-size: 15px; font-weight: 700; color: #FFD23F">2 daq</div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 16px; min-height: 56px">
+          <div style="font-size: 15px">Eslatma chiqishdan oldin</div>
+          <div style="font-family: 'Unbounded', sans-serif; font-size: 15px; font-weight: 700; color: #FFD23F">10 daq</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="padding: 0 4px; font-size: 13px; font-weight: 600; color: #A3ABA3; letter-spacing: 0.6px; text-transform: uppercase">Eslatmalar</div>
+      <div style="background: #1C201C; border: 1px solid #2B302B; border-radius: 20px; overflow: hidden">
+        <sc-for list="{{toggles}}" as="t" hint-placeholder-count="3">
+          <div style="{{t.rowStyle}}">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+              <div style="font-size: 15px">{{t.label}}</div>
+              <div style="font-size: 13px; color: #A3ABA3">{{t.hint}}</div>
+            </div>
+            <button type="button" role="switch" onClick="{{t.flip}}" aria-checked="{{t.checked}}" aria-label="{{t.label}}" style="{{t.trackStyle}}">
+              <span style="{{t.knobStyle}}"></span>
+            </button>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="background: #1C201C; border: 1px solid #2B302B; border-radius: 20px; padding: 0 16px; min-height: 56px; display: flex; align-items: center; justify-content: space-between">
+      <div style="font-size: 15px">Bir martalik yo'nalishlar arxivi</div>
+      <div style="font-size: 14px; color: #A3ABA3">3 ta</div>
+    </div>
+  </div>
+
+  <nav aria-label="Asosiy menyu" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: #161916; border-top: 1px solid #2B302B; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #A3ABA3; text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      Asosiy
+    </a>
+    <a href="Takrorlash.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #A3ABA3; text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>
+      Yo'nalishlar
+    </a>
+    <a href="Sozlamalar.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #FFD23F; text-decoration: none; font-size: 12px; font-weight: 600">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      Sozlamalar
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lang: 'uz', sound: true, second: true, share: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const langBtn = (on) => "flex: 1; height: 44px; border-radius: 12px; border: none; font-family: 'Golos Text', sans-serif; font-size: 15px; font-weight: 600;" + (on ? ' background: #2EC4B6; color: #111311;' : ' background: transparent; color: #A3ABA3;');
+    const list = [
+      { key: 'sound', label: 'Ovoz va tebranish', hint: 'Qulflangan ekranda ham' },
+      { key: 'second', label: 'Ikkinchi eslatma', hint: '"Hozir chiqing" xabari' },
+      { key: 'share', label: "Avtobus o'tganini ulashish", hint: 'Boshqalarga aniqroq vaqt uchun' }
+    ];
+    return {
+      langs: [
+        { label: "O'zbekcha", pressed: s.lang === 'uz' ? 'true' : 'false', style: langBtn(s.lang === 'uz'), pick: () => this.setState({ lang: 'uz' }) },
+        { label: 'Русский', pressed: s.lang === 'ru' ? 'true' : 'false', style: langBtn(s.lang === 'ru'), pick: () => this.setState({ lang: 'ru' }) }
+      ],
+      toggles: list.map((t, i) => {
+        const on = !!s[t.key];
+        return {
+          label: t.label,
+          hint: t.hint,
+          checked: on ? 'true' : 'false',
+          rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 64px; box-sizing: border-box;' + (i < list.length - 1 ? ' border-bottom: 1px solid #2B302B;' : ''),
+          trackStyle: 'width: 52px; height: 32px; border-radius: 16px; border: none; padding: 0; position: relative; flex: none;' + (on ? ' background: #FFD23F;' : ' background: #2B302B;'),
+          knobStyle: 'position: absolute; top: 4px; width: 24px; height: 24px; border-radius: 12px; background: #111311;' + (on ? ' left: 24px;' : ' left: 4px; background: #A3ABA3;'),
+          flip: () => this.setState({ [t.key]: !on })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+# PLAN
+
+Running task list. Update status and the journal as tasks start and finish.
+Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[?]` waits on Jahongir.
+Behaviour rules live in `docs/SPEC.md` (§ numbers below point there).
+
+**Why this order.** The product is worthless if the reminder doesn't fire on a Xiaomi with the app swiped away. So: pure logic first (cheap to get right), then prove notifications on real phones **before** building screens, then storage, screens, release. The stops list is a parallel track, not a gate: free-text stops let the pilot start before the list is complete.
+
+## Phase 0 — Decisions before code
+
+- [x] App name: **Vaqtida** (same in uz and ru)
+- [x] applicationId **`uz.twivdev.vaqtida`** (org `uz.twivdev`, Dart package `vaqtida`). Permanent once published
+- [x] "Keyingi avtobus": an optional per-route interval ("Avtobus har N daqiqada", default 15); the button moves only this trip's reminders by N (SPEC §3)
+- [x] Stops source: OpenStreetMap seed + field check + free-text fallback (Phase 6); attribution per SPEC §7. Yandex stop and route data only through an official agreement later (the Masstransit API is closed; never scrape). The map display stays Yandex MapKit, last task of Phase 5
+- [x] This computer is Jahongir's personal machine (the IP-risk mitigation in MVP-REJA holds)
+
+Settled in this review (don't reopen unless Jahongir does):
+
+- minSdk **26** (yandex_maps_mapkit_lite; sfa-mobile uses 26 too), not 24. targetSdk is Flutter's default.
+- `SCHEDULE_EXACT_ALARM` (user grants it), not `USE_EXACT_ALARM`: Play allows that one only for alarm-clock and calendar apps.
+- No phone field on Kirish and no "Avtobus oʻtganini ulashish" toggle in the MVP: there is no backend behind either. They come back with Firebase.
+- "Ikkinchi eslatma" is one global setting, as designed; no per-route flag.
+- Dark theme only.
+- Settings live in drift (one store that the notification background isolate can also reach), not shared_preferences.
+- Routes keep a copy of the stop name and bus number, so a stops-data update never breaks a saved route.
+- The map is the last screen task. The wizard works with search alone: offline, and without an API key.
+- Pilot gets a release APK through a Telegram group; Play Store comes after the pilot.
+
+## Phase 1 — Project setup
+
+- [ ] `git init` first. Run `git check-ignore -v docs/murojaat/*` before the first `git add`. First commit: docs and design only
+- [ ] `flutter create --project-name <snake_name> --org <org> --platforms android .` (the folder name has a hyphen, so `--project-name` is required). Keep `docs/`, `design/`, `CLAUDE.md`, `README.md`; merge the generated `.gitignore` into ours
+- [ ] Android Gradle: minSdk 26, Java 17, core library desugaring (flutter_local_notifications needs it), compileSdk as the plugins require
+- [ ] Manifest: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `INTERNET` (map tiles only); the plugin's scheduled-notification, boot and action receivers
+- [ ] Packages via `flutter pub add` (latest at the time; installed: Flutter 3.47.4, Dart 3.13.3): flutter_riverpod, go_router, drift, drift_flutter, flutter_local_notifications, timezone, clock, permission_handler, device_info_plus, package_info_plus, share_plus, intl, flutter_localizations; dev: build_runner, drift_dev, flutter_lints. Added with their phase: yandex_maps_mapkit_lite (5), workmanager (only if Phase 3 asks for it), flutter_launcher_icons and flutter_native_splash (7)
+- [ ] `analysis_options.yaml`: same rule set as sfa-mobile (strict-casts, strict-raw-types, prefer_single_quotes, require_trailing_commas, directives_ordering, unawaited_futures), written fresh
+- [ ] Folders: `lib/domain/` (pure Dart, no Flutter imports: models, planner, recurrence), `lib/data/` (drift, repositories, stops asset), `lib/notifications/`, `lib/core/` (di/providers.dart, theme, time, router, l10n), `lib/features/<screen>/` (Notifier controller + screen)
+- [ ] Theme from DESIGN.md tokens, no seed colour. Bundle static TTFs: Unbounded 500/700/800, Golos Text 400/500/600/700, with their OFL licences registered in `LicenseRegistry`. Check that both fonts have ʻ (U+02BB) and ʼ (U+02BC). Tabular figures for times
+- [ ] l10n: `app_uz.arb` template + `app_ru.arb`, `generate: true`; Russian plurals; own Uzbek date formatter (SPEC §9)
+- [ ] go_router skeleton: onboarding → 3-tab shell → wizard; redirect on `onboardingDone`
+- **Done when:** `flutter analyze` is clean, `flutter test` runs, and the empty themed app opens on a phone from a release APK.
+
+## Phase 2 — Core logic (pure Dart, fully unit-tested)
+
+- [ ] Models: `Route`, `Recurrence` (sealed), `Occurrence`, `OccurrenceOverride`, `Settings` (SPEC §2)
+- [ ] Tashkent time helper; `now` injected (SPEC §1)
+- [ ] `ReminderPlanner.plan` → `PlannedNotification` list (SPEC §3)
+- [ ] `HomeStateResolver`: hero occurrence and its state (SPEC §6)
+- [ ] `ArrivalSource` interface + `UserEnteredArrivalSource`, resolved before planning so the planner stays synchronous
+- [ ] Notification id scheme and payload codec (SPEC §4)
+- [ ] Tests: the 08:20/7/2/10 example; the 00:05 bus with the reminder on the previous day; weekday taken from the bus date; daily, weekdays, custom; day tap switches to custom; empty custom rejected; `Once` already past rejected; `Once` archived after its bus; saving at 08:05 schedules only "Hozir chiqing"; the 400 cap; overrides (Chiqdim drops leaveNow, Keyingi avtobus shifts both); ids unique over 28 days; phone time zone ≠ Tashkent; every Home state at its boundaries
+- **Done when:** every example in SPEC §3 and §6 is a passing test.
+
+## Phase 3 — Notification spike on real phones (gate)
+
+Prove delivery before any screen. Throwaway debug screen, release APK.
+
+- [ ] `NotificationGateway` interface over flutter_local_notifications (a fake for tests)
+- [ ] Channels, monochrome small icon, `keep.xml` so R8 keeps it (SPEC §4)
+- [ ] Debug screen: test reminder in N minutes in `exactAllowWhileIdle` and in `alarmClock` mode; list of pending notifications
+- [ ] Background action handler: Chiqdim and Keyingi avtobus work with the app killed
+- [ ] Write `docs/TEST-CHECKLIST.md` and run it on at least one Xiaomi/Redmi/POCO, one Samsung, one Tecno/Infinix: app swiped away; screen off 30+ minutes; doze (`adb shell dumpsys deviceidle force-idle`); reboot; app update; exact alarm revoked → inexact fallback
+- [ ] Decide the schedule mode and whether a WorkManager daily top-up is needed; write the result in the journal
+- **Done when:** on all three phones a reminder set 2 hours ahead arrives within a minute, with the app swiped away and after a reboot.
+
+## Phase 4 — Storage and scheduler
+
+- [ ] drift schema v1: `routes`, `stops`, `occurrence_overrides`, `taps`, `settings`. Schema dumps in `drift_schemas/` and a migration test harness from v1
+- [ ] Database opened with `shareAcrossIsolates` so the notification background isolate can write
+- [ ] Stops seeding from the asset by `dataVersion` (SPEC §7)
+- [ ] Repositories (plain constructor-injected classes): routes, stops (search with normalisation), taps, settings
+- [ ] `ReminderScheduler.reconcile(reason)` and all its triggers (SPEC §5)
+- [ ] Permission service: notifications, exact alarm (re-checked on resume), battery optimisation; phone maker via device_info_plus
+- **Done when:** scheduler tests with the fake gateway pass and data survives an app restart.
+
+## Phase 5 — Screens
+
+Match `design/screens/`. Screens marked *new* have no design yet: build them from DESIGN.md tokens and show screenshots before moving on.
+
+- [ ] Shared widgets: primary and secondary buttons, −/+ stepper, chip, switch, bus badge, section label, wizard top bar, banner
+- [ ] 01 Kirish: promise, 3 steps, "Boshlash", uz/ru switch
+- [ ] 02 Ruxsatlar: notifications, exact alarm, location optional; status refreshed on resume; "Keyinroq" allowed
+- [ ] *new* Battery guidance + "Sinov eslatmasi" (test reminder in 1 minute), only on phone makers that need it
+- [ ] 03 Bosh ekran: hero in every state, route list, FAB, banners, minute tick, "Avtobus oʻtdi" and "Chiqdim" (SPEC §6)
+- [ ] *new* Empty Home (no routes)
+- [ ] 05 Bekat va avtobus: name, offline stop search with direction, bus chips, "Roʻyxatda yoʻq" free text
+- [ ] 06 Yurish vaqti: steppers walk 1–60, buffer 0–15, lead 5–30 by 5; live preview
+- [ ] 07 Vaqt va takrorlash: modes, date strip, weekday chips, summary sentence, validation; *new* optional "Avtobus har N daqiqada" stepper under the bus time; *new* time picker in our style (not the stock Material dialog); "Yetib borishim kerak" visible but disabled ("tez orada")
+- [ ] Edit route (same wizard, prefilled), delete with confirmation, pause
+- [ ] *new* Yoʻnalishlar tab: all routes with pause, edit, delete
+- [ ] 08 Sozlamalar: language, defaults for new routes, sound, second reminder, archive (restore = pick a new date), About (version, OpenStreetMap and font attributions)
+- [ ] *new* Diagnostika (hidden in Settings): permission states, schedule mode, pending notifications, last reconcile, phone model, export taps as CSV, share a report
+- [ ] Map stop picker (last): yandex_maps_mapkit_lite, display only, key through `--dart-define`; without a key the wizard falls back to search; the Yandex logo stays visible
+- **Done when:** the whole flow works on a phone in uz and ru, with widget tests for wizard validation and Home states on a fake clock.
+
+## Phase 6 — Stops data (parallel track: can start now)
+
+- [ ] Ask the pilot users which stop and bus they actually use; that picks the first 10–20 routes
+- [ ] Import from OpenStreetMap through Overpass: an open-licence (ODbL) source, not scraping. On 2026-10-09 the Tashkent area had about 2 080 bus stops and 125 route relations covering 67 route numbers. Importer in `tool/`, manual fixes in `tool/stops_overrides.json`, output per SPEC §7
+- [ ] Field-check the chosen routes: names, side of the road, bus numbers
+- [ ] OpenStreetMap attribution where the stops are shown, without a tap (SPEC §7): under the stop search, in the map corner, plus licence details in About. The bundled stops file stays under ODbL
+- [ ] Ask ATTO / Toshshahartransxizmat for the official stop list as part of the open requests
+
+## Phase 7 — Release and pilot
+
+- [ ] App icon (adaptive and monochrome), splash in brand colours
+- [ ] Upload keystore: create it, back it up in two places off this machine, `key.properties` stays git-ignored. If it is lost, pilot users must uninstall to update
+- [ ] versionCode / versionName scheme; test the release APK on the three Phase 3 phones
+- [ ] Pilot distribution: Telegram group, an install guide with Xiaomi and Tecno settings, a universal APK (or arm64-v8a plus armeabi-v7a: many cheap phones are 32-bit)
+- [ ] Feedback form and pilot metrics (SPEC §8); ask for a Diagnostika report on every missed reminder
+- [ ] Short privacy note: what is stored and that it stays on the phone (also needed for Play later)
+
+## Later (not MVP)
+
+- "Yetib borishim kerak" mode (needs the ride duration)
+- Skip one day ("Bugun kerak emas"); public-holiday calendar
+- Play Store: an organisation account needs a D-U-N-S number, which takes weeks, so start it during the pilot; a new personal account must first run a closed test with testers for 14 days
+- Firebase, phone login, shared "Avtobus oʻtdi": phone numbers are personal data, and Uzbekistan's personal-data law requires citizens' data to be stored on servers in Uzbekistan. Check before choosing Firebase
+- Live `ArrivalSource` (ATTO, Ministry)
+- Location: nearby stops, automatic walking time
+- iOS (needs a Mac)
+
+## Waiting on outside answers
+
+- Ministry of Transport: on 2026-10-09 info@mintrans.uz asked for the appeal to be re-sent signed; signed and electronic versions are in `docs/murojaat/` (git-ignored)
+- ATTO: request text prepared for the atto.uz/uz/carriers form; phone 78 140 0808
+
+## Journal
+
+- 2026-10-09: project folder created from the planning session (plan, design, letters). No code yet.
+- 2026-10-09: plan reviewed. Added `docs/SPEC.md` (behaviour rules), Phase 0 decisions, the notification spike as a gate, storage for per-trip overrides, screens missing from the design, the OpenStreetMap stops source, release and pilot tasks. Decided: name Vaqtida; "Keyingi avtobus" = per-route interval; development stays on this (personal) computer.
