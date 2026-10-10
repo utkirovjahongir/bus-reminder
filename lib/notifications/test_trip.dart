@@ -51,7 +51,7 @@ abstract final class TestTrip {
     required ScheduleMode mode,
     required String language,
     required AppLocalizations l10n,
-    bool sound = true,
+    ReminderSound? sound = ReminderSound.phone,
   }) {
     final trip = occurrence(busAt, stopName: l10n.labTestStop);
     final payload = TestTripPayload(
@@ -80,6 +80,7 @@ abstract final class TestTrip {
     required ScheduleMode mode,
     required String language,
     required AppLocalizations l10n,
+    ReminderSound? sound = ReminderSound.phone,
   }) async {
     var used = mode;
     for (final request in requests(
@@ -87,6 +88,7 @@ abstract final class TestTrip {
       mode: mode,
       language: language,
       l10n: l10n,
+      sound: sound,
     )) {
       used = await gateway.schedule(request, mode);
     }

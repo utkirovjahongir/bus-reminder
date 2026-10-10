@@ -94,6 +94,14 @@ Android fixes a channel's sound and vibration once it is created, so the Sound s
 | `leave_now` | Hozir chiqing | high | on |
 | `leave_now_silent` | Hozir chiqing (ovozsiz) | high | off |
 | `service` | Sinov va xizmat | default | on |
+| `remind_<sound>`, `leave_now_<sound>` | as above | high | on, with that sound |
+
+### Sounds (2026-10-11, Jahongir's request)
+
+- Settings → "Eslatma ovozi" picks one sound for both reminders: **Telefon ovozi** (the phone's own notification sound, the default; channels `remind` / `leave_now`) or one of the app's: **Qoʻngʻiroqcha** (`bell`), **Ding-dong** (`chime`), **Signal** (`beeps`), **Arfa** (`harp`). Each is a short OGG in `res/raw/reminder_<id>.ogg`, synthesized by `tool/sounds/make_sounds.sh` (ffmpeg), so they are ours with no licence to track; `res/raw/keep.xml` keeps them from R8.
+- A sound is fixed into its channel, so each app sound has its own pair `remind_<id>` / `leave_now_<id>`, created when first used. Changing the sound reconciles (the channel is in the payload hash, so every pending reminder moves to the new channel) and then deletes the channels of the other app sounds, so Android's notification settings list only the ones in use.
+- The Sound switch still wins: off means the silent pair, whatever sound is chosen. The choice is kept in `settings.reminderSound` (schema v6, default `phone`).
+- Each sound has a ▶ to hear it there and then (MainActivity plays it as a notification sound, so the ringer mode and volume apply as they will for the real reminder).
 
 All: category `reminder`, lock-screen visibility public (design 04 shows the text on the lock screen), monochrome small icon kept from R8 with `res/raw/keep.xml`, colour `signal`, `timeoutAfter` = until `busAt` (a stale reminder removes itself).
 

@@ -128,7 +128,7 @@ final class ReminderScheduler {
         kind: n.kind,
         trip: n.occurrence,
         l10n: l10n,
-        sound: settings.sound,
+        sound: settings.sound ? settings.reminderSound : null,
       );
       desired[n.id] = request.withPayload(
         NotificationPayload(

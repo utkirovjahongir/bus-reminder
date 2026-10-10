@@ -78,6 +78,13 @@ class NotificationLabController extends Notifier<NotificationLabState> {
   NotificationLabState build() => const NotificationLabState();
 
   String get _language => ref.read(appSettingsProvider).language.name;
+
+  /// The reminders' own sound, so a test sounds like the real thing.
+  ReminderSound? get _sound {
+    final s = ref.read(appSettingsProvider);
+    return s.sound ? s.reminderSound : null;
+  }
+
   AppLocalizations get _l10n => l10nForCode(_language);
 
   Future<void> refresh() async {
@@ -121,6 +128,7 @@ class NotificationLabController extends Notifier<NotificationLabState> {
       mode: state.mode,
       language: _language,
       l10n: _l10n,
+      sound: _sound,
     );
     await ref
         .read(eventLogProvider)

@@ -61,15 +61,17 @@ void main() {
   });
 
   group('requests', () {
-    NotificationRequest request(NotificationKind kind, {bool sound = true}) =>
-        reminderRequest(
-          id: 42,
-          kind: kind,
-          trip: trip,
-          l10n: uz,
-          sound: sound,
-          payload: 'p',
-        );
+    NotificationRequest request(
+      NotificationKind kind, {
+      ReminderSound? sound = ReminderSound.phone,
+    }) => reminderRequest(
+      id: 42,
+      kind: kind,
+      trip: trip,
+      l10n: uz,
+      sound: sound,
+      payload: 'p',
+    );
 
     test('fire at remindAt and leaveAt, and expire when the bus comes', () {
       expect(hm(request(NotificationKind.remind).fireAt), '08:01');
@@ -91,18 +93,48 @@ void main() {
     test('the Sound setting picks the channel', () {
       expect(request(NotificationKind.remind).channel, ReminderChannel.remind);
       expect(
-        request(NotificationKind.remind, sound: false).channel,
+        request(NotificationKind.remind, sound: null).channel,
         ReminderChannel.remindSilent,
       );
       expect(
-        request(NotificationKind.leaveNow, sound: false).channel,
+        request(NotificationKind.leaveNow, sound: null).channel,
         ReminderChannel.leaveNowSilent,
       );
     });
+
+    test('each app sound has its own pair of channels', () {
+      final bell = request(NotificationKind.remind, sound: ReminderSound.bell);
+      expect(bell.channel.id, 'remind_bell');
+      expect(bell.channel.sound!.raw, 'reminder_bell');
+      expect(
+        request(
+          NotificationKind.leaveNow,
+          sound: ReminderSound.harp,
+        ).channel.id,
+        'leave_now_harp',
+      );
+      // The phone's own sound keeps the first ids.
+      expect(ReminderChannel.remind.id, 'remind');
+      expect(ReminderChannel.leaveNowSilent.id, 'leave_now_silent');
+      expect(ReminderSound.phone.raw, isNull);
+    });
+  });
+
+  test('channel ids read back, unknown ones are not ours', () {
+    for (final kind in NotificationKind.values) {
+      for (final sound in [null, ...ReminderSound.values]) {
+        final channel = ReminderChannel.forKind(kind, sound: sound);
+        expect(ReminderChannel.fromId(channel.id), channel);
+      }
+    }
+    expect(ReminderChannel.fromId('service'), ReminderChannel.service);
+    expect(ReminderChannel.fromId('remind_disco'), isNull);
+    expect(ReminderChannel.fromId('miscellaneous'), isNull);
+    expect(ReminderSound.fromName('nope'), ReminderSound.phone);
   });
 
   test('every channel has a name in both languages', () {
-    for (final channel in ReminderChannel.values) {
+    for (final channel in ReminderChannel.fixed) {
       expect(channelName(channel, uz), isNotEmpty);
       expect(channelName(channel, ru), isNotEmpty);
     }

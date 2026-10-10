@@ -48,6 +48,7 @@ final class SettingsRepository {
           mapNight: Value(s.mapNight),
           locationAsked: Value(s.locationAsked),
           mapOpens: Value(s.mapOpens),
+          reminderSound: Value(s.reminderSound.name),
         ),
       );
 
@@ -83,5 +84,6 @@ final class SettingsRepository {
     mapNight: r.mapNight,
     locationAsked: r.locationAsked,
     mapOpens: r.mapOpens,
+    reminderSound: ReminderSound.fromName(r.reminderSound),
   );
 }

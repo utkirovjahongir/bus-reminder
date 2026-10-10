@@ -33,6 +33,7 @@ flutter build apk --release --target-platform android-arm,android-arm64 --dart-d
 - What goes on a phone: a release APK, never `app-debug.apk` or an emulator build. Signed with the key from `android/key.properties` (git-ignored); without it the build warns and uses the debug key. Never split APKs for the pilot: their versionCodes would block later updates.
 - Secrets live in git-ignored `secrets.json` (shape in `secrets.example.json`), passed with `--dart-define-from-file=secrets.json`: `YANDEX_MAPKIT_API_KEY` (a **separate key** from the SFA one) and `YANDEX_GEOCODER_API_KEY` (not used yet). Never paste them into code, docs or commits. Without the file the app builds and runs, with search instead of the map.
 - Stops in `assets/stops_tashkent.json` are built by `dart run tool/stops/import_osm.dart --version N` from OpenStreetMap only (bump N on every change; hand fixes in `tool/stops/overrides.json`).
+- Reminder sounds in `android/app/src/main/res/raw/reminder_*.ogg` are synthesized by `bash tool/sounds/make_sounds.sh` (ffmpeg with libvorbis), so they are ours; `res/raw/keep.xml` keeps them from R8. Each app sound has its own channel pair (`docs/SPEC.md` §4, Sounds).
 - Fonts in `assets/fonts/` are built by `tool/fonts/make_fonts.py` (needs `pip install fonttools`). Don't replace them with files straight from Google Fonts: Golos Text has no ʻ glyph, and the script adds it.
 
 ## Stack (decided)

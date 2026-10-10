@@ -124,6 +124,10 @@ class Settings extends Table {
   /// compare with the MapKit key's limits); Diagnostika shows it.
   IntColumn get mapOpens => integer().withDefault(const Constant(0))();
 
+  /// Schema v6. A `ReminderSound` name: the phone's own sound or one of the
+  /// app's (docs/SPEC.md §4, Sounds).
+  TextColumn get reminderSound => text().withDefault(const Constant('phone'))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

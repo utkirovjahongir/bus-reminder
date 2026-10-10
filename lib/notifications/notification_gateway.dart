@@ -20,32 +20,111 @@ enum ScheduleMode {
       isExact && !canScheduleExact ? inexactAllowWhileIdle : this;
 }
 
-/// Android notification channels. A channel's sound is fixed once created,
-/// so the Sound setting switches between a pair (docs/SPEC.md §4).
-enum ReminderChannel {
-  remind('remind', sound: true),
-  remindSilent('remind_silent', sound: false),
-  leaveNow('leave_now', sound: true),
-  leaveNowSilent('leave_now_silent', sound: false),
+/// The sound a reminder plays (docs/SPEC.md §4, Sounds): the phone's own
+/// notification sound or one of the app's, `res/raw/reminder_<name>.ogg`
+/// (built by `tool/sounds/make_sounds.sh`).
+enum ReminderSound {
+  phone,
+  bell,
+  chime,
+  beeps,
+  harp;
+
+  /// The raw resource name, or null for the phone's own sound.
+  String? get raw => this == phone ? null : 'reminder_$name';
+
+  static ReminderSound fromName(String? name) =>
+      values.asNameMap()[name] ?? phone;
+}
+
+/// An Android notification channel. Android fixes a channel's sound once it
+/// exists, so every sound has its own pair (`remind_bell`, `leave_now_bell`)
+/// and the Sound switch moves to the silent pair (docs/SPEC.md §4). The
+/// phone's own sound keeps the first ids, `remind` and `leave_now`.
+final class ReminderChannel {
+  const ReminderChannel._(this._base, this.sound, {this.urgent = true});
+
+  /// [sound] null: the silent channel of that kind.
+  factory ReminderChannel.forKind(
+    NotificationKind kind, {
+    required ReminderSound? sound,
+  }) => ReminderChannel._(switch (kind) {
+    NotificationKind.remind => _remind,
+    NotificationKind.leaveNow => _leaveNow,
+  }, sound);
+
+  static const _remind = 'remind';
+  static const _leaveNow = 'leave_now';
+  static const _service = 'service';
+
+  static const remind = ReminderChannel._(_remind, ReminderSound.phone);
+  static const remindSilent = ReminderChannel._(_remind, null);
+  static const leaveNow = ReminderChannel._(_leaveNow, ReminderSound.phone);
+  static const leaveNowSilent = ReminderChannel._(_leaveNow, null);
 
   /// Test reminders' confirmations and other service messages.
-  service('service', sound: true, urgent: false);
+  static const service = ReminderChannel._(
+    _service,
+    ReminderSound.phone,
+    urgent: false,
+  );
 
-  const ReminderChannel(this.id, {required this.sound, this.urgent = true});
+  /// The channels made on the first run; an app sound's pair is made when it
+  /// is first used.
+  static const fixed = [
+    remind,
+    remindSilent,
+    leaveNow,
+    leaveNowSilent,
+    service,
+  ];
 
-  final String id;
-  final bool sound;
+  final String _base;
+
+  /// Null: silent, no vibration either.
+  final ReminderSound? sound;
 
   /// High importance: heads-up on the screen.
   final bool urgent;
 
-  static ReminderChannel forKind(
-    NotificationKind kind, {
-    required bool sound,
-  }) => switch (kind) {
-    NotificationKind.remind => sound ? remind : remindSilent,
-    NotificationKind.leaveNow => sound ? leaveNow : leaveNowSilent,
+  bool get playsSound => sound != null;
+
+  /// Null for the service channel.
+  NotificationKind? get kind => switch (_base) {
+    _remind => NotificationKind.remind,
+    _leaveNow => NotificationKind.leaveNow,
+    _ => null,
   };
+
+  String get id => switch (sound) {
+    null => '${_base}_silent',
+    ReminderSound.phone => _base,
+    final other => '${_base}_${other.name}',
+  };
+
+  /// The channel an Android channel id names; null for an id the app does
+  /// not know.
+  static ReminderChannel? fromId(String id) {
+    if (id == _service) return service;
+    for (final base in [_leaveNow, _remind]) {
+      if (id == base) return ReminderChannel._(base, ReminderSound.phone);
+      if (!id.startsWith('${base}_')) continue;
+      final rest = id.substring(base.length + 1);
+      if (rest == 'silent') return ReminderChannel._(base, null);
+      final sound = ReminderSound.values.asNameMap()[rest];
+      return sound == null ? null : ReminderChannel._(base, sound);
+    }
+    return null;
+  }
+
+  @override
+  bool operator ==(Object other) => other is ReminderChannel && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+
+  @override
+  String toString() => 'ReminderChannel($id)';
 }
 
 /// Ids of the buttons on a reminder (design 04).
@@ -150,4 +229,8 @@ abstract interface class NotificationGateway {
 
   /// Channel names follow the app language (Android settings show them).
   Future<void> useLanguage(AppLocalizations l10n);
+
+  /// Deletes the channels of app sounds other than [keep], after a sound
+  /// change has moved every reminder off them (docs/SPEC.md §4, Sounds).
+  Future<void> dropSoundChannelsExcept(ReminderSound keep);
 }

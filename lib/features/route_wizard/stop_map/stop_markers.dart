@@ -68,28 +68,23 @@ abstract final class StopMarkers {
       pill.height + _gap + _chosenSign,
     );
     final signTop = pill.height + _gap;
-    return _draw(
-      dpr,
-      size,
-      (canvas) {
-        final pillRect = Offset((size.width - pill.width) / 2, 0) & pill;
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(pillRect, const Radius.circular(10)),
-          Paint()..color = AppColors.signal,
-        );
-        text.paint(
-          canvas,
-          pillRect.topLeft + Offset(_pillPadding.left, _pillPadding.top),
-        );
-        _paintSign(
-          canvas,
-          Offset((size.width - _chosenSign) / 2, signTop),
-          _chosenSign,
-          AppColors.signal,
-        );
-      },
-      math.Point(0.5, (signTop + _chosenSign / 2) / size.height),
-    );
+    return _draw(dpr, size, (canvas) {
+      final pillRect = Offset((size.width - pill.width) / 2, 0) & pill;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(pillRect, const Radius.circular(10)),
+        Paint()..color = AppColors.signal,
+      );
+      text.paint(
+        canvas,
+        pillRect.topLeft + Offset(_pillPadding.left, _pillPadding.top),
+      );
+      _paintSign(
+        canvas,
+        Offset((size.width - _chosenSign) / 2, signTop),
+        _chosenSign,
+        AppColors.signal,
+      );
+    }, math.Point(0.5, (signTop + _chosenSign / 2) / size.height));
   }
 
   /// A rounded square with an asphalt edge (readable on day and night maps)

@@ -13,6 +13,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -230,6 +231,49 @@ void main() {
       newVersion: 5,
       createOld: v4.DatabaseAtV4.new,
       createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insert(oldDb.settings, before),
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.settings).get(), [after]);
+      },
+    );
+  });
+  test('v5 → v6 keeps the counter; reminders keep the phone sound', () async {
+    const before = v5.SettingsData(
+      id: 1,
+      language: 'ru',
+      defaultBufferMin: 2,
+      defaultLeadMin: 10,
+      sound: 1,
+      secondReminder: 1,
+      onboardingDone: 1,
+      scheduleMode: 'exactAllowWhileIdle',
+      stopsDataVersion: 2,
+      mapNight: 0,
+      locationAsked: 1,
+      mapOpens: 7,
+    );
+    const after = v6.SettingsData(
+      id: 1,
+      language: 'ru',
+      defaultBufferMin: 2,
+      defaultLeadMin: 10,
+      sound: 1,
+      secondReminder: 1,
+      onboardingDone: 1,
+      scheduleMode: 'exactAllowWhileIdle',
+      stopsDataVersion: 2,
+      mapNight: 0,
+      locationAsked: 1,
+      mapOpens: 7,
+      reminderSound: 'phone',
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 5,
+      newVersion: 6,
+      createOld: v5.DatabaseAtV5.new,
+      createNew: v6.DatabaseAtV6.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, oldDb) => batch.insert(oldDb.settings, before),
       validateItems: (newDb) async {

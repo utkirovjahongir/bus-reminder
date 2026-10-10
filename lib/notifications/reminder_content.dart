@@ -38,7 +38,9 @@ NotificationRequest reminderRequest({
   required NotificationKind kind,
   required Occurrence trip,
   required AppLocalizations l10n,
-  required bool sound,
+
+  /// Null: the silent channel (the Sound switch is off).
+  required ReminderSound? sound,
   String? payload,
 }) {
   final text = reminderText(kind, trip, l10n);
@@ -62,12 +64,13 @@ NotificationRequest reminderRequest({
   );
 }
 
-/// The channel's name in Android settings.
+/// The channel's name in Android settings; a sound's pair is named like
+/// the phone-sound pair, as only one pair is kept (docs/SPEC.md §4).
 String channelName(ReminderChannel channel, AppLocalizations l10n) =>
-    switch (channel) {
-      ReminderChannel.remind => l10n.channelRemind,
-      ReminderChannel.remindSilent => l10n.channelRemindSilent,
-      ReminderChannel.leaveNow => l10n.channelLeaveNow,
-      ReminderChannel.leaveNowSilent => l10n.channelLeaveNowSilent,
-      ReminderChannel.service => l10n.channelService,
+    switch ((channel.kind, channel.playsSound)) {
+      (NotificationKind.remind, true) => l10n.channelRemind,
+      (NotificationKind.remind, false) => l10n.channelRemindSilent,
+      (NotificationKind.leaveNow, true) => l10n.channelLeaveNow,
+      (NotificationKind.leaveNow, false) => l10n.channelLeaveNowSilent,
+      (null, _) => l10n.channelService,
     };

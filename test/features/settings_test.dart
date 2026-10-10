@@ -64,6 +64,37 @@ void main() {
     });
   });
 
+  appTest('a new sound moves every reminder to its channels', (tester) async {
+    final t = await openSettings(tester);
+    expect(find.text('Telefon ovozi'), findsOneWidget); // the default
+    await tapText(tester, 'Eslatma ovozi');
+
+    // A tap on a row picks it and plays it; ▶ only plays.
+    await tapText(tester, 'Arfa');
+    expect(t.system.played, ['reminder_harp']);
+    await tester.tap(find.bySemanticsLabel('Tinglash: Telefon ovozi'));
+    await tester.pumpAndSettle();
+    expect(t.system.played.last, isNull); // the phone's own sound
+    await tapText(tester, 'Tayyor');
+
+    expect((await t.storedSettings()).reminderSound, ReminderSound.harp);
+    expect(t.gateway.scheduled.values.map((e) => e.$1.channel.id).toSet(), {
+      'remind_harp',
+      'leave_now_harp',
+    });
+    expect(t.gateway.keptSound, ReminderSound.harp); // the others dropped
+    expect(find.text('Arfa'), findsOneWidget); // the row shows the choice
+
+    // Sound off: silent channels, and no sound to pick.
+    await tester.tap(find.bySemanticsLabel('Ovoz va tebranish'));
+    await tester.pumpAndSettle();
+    expect(find.text('Eslatma ovozi'), findsNothing);
+    expect(t.gateway.scheduled.values.map((e) => e.$1.channel).toSet(), {
+      ReminderChannel.remindSilent,
+      ReminderChannel.leaveNowSilent,
+    });
+  });
+
   appTest('second reminder off drops every "Hozir chiqing"', (tester) async {
     final t = await openSettings(tester);
     await tester.tap(find.bySemanticsLabel('Ikkinchi eslatma'));

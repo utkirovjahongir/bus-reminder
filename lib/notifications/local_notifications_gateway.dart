@@ -60,22 +60,64 @@ final class LocalNotificationsGateway implements NotificationGateway {
     _tashkent = tz.getLocation('Asia/Tashkent');
   }
 
-  /// Creates the channels, or renames them after a language change.
+  /// Creates the fixed channels, or renames every channel of ours after a
+  /// language change (an app sound's pair too, once it exists).
   Future<void> createChannels() async {
-    for (final channel in ReminderChannel.values) {
-      await _android?.createNotificationChannel(
-        AndroidNotificationChannel(
-          channel.id,
-          channelName(channel, _l10n),
-          importance: channel.urgent
-              ? Importance.high
-              : Importance.defaultImportance,
-          playSound: channel.sound,
-          enableVibration: channel.sound,
-        ),
-      );
+    final existing = [
+      for (final c
+          in await _android?.getNotificationChannels() ??
+              const <AndroidNotificationChannel>[])
+        ?ReminderChannel.fromId(c.id),
+    ];
+    for (final channel in {...ReminderChannel.fixed, ...existing}) {
+      await _create(channel);
     }
     _channelsCreated = true;
+  }
+
+  /// Ids made in this isolate; creating again is harmless but a call each.
+  final _made = <String>{};
+
+  Future<void> _ensure(ReminderChannel channel) async {
+    if (!_made.contains(channel.id)) await _create(channel);
+  }
+
+  Future<void> _create(ReminderChannel channel) async {
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        channel.id,
+        channelName(channel, _l10n),
+        importance: channel.urgent
+            ? Importance.high
+            : Importance.defaultImportance,
+        playSound: channel.playsSound,
+        sound: _soundOf(channel),
+        enableVibration: channel.playsSound,
+      ),
+    );
+    _made.add(channel.id);
+  }
+
+  /// One of the app's sounds (res/raw, kept by keep.xml), or null for the
+  /// phone's own.
+  static AndroidNotificationSound? _soundOf(ReminderChannel channel) =>
+      switch (channel.sound?.raw) {
+        final raw? => RawResourceAndroidNotificationSound(raw),
+        null => null,
+      };
+
+  @override
+  Future<void> dropSoundChannelsExcept(ReminderSound keep) async {
+    for (final c
+        in await _android?.getNotificationChannels() ??
+            const <AndroidNotificationChannel>[]) {
+      final sound = ReminderChannel.fromId(c.id)?.sound;
+      if (sound == null || sound == ReminderSound.phone || sound == keep) {
+        continue;
+      }
+      await _android?.deleteNotificationChannel(channelId: c.id);
+      _made.remove(c.id);
+    }
   }
 
   @override
@@ -103,12 +145,13 @@ final class LocalNotificationsGateway implements NotificationGateway {
     }
   }
 
-  Future<void> _zonedSchedule(NotificationRequest r, ScheduleMode mode) {
+  Future<void> _zonedSchedule(NotificationRequest r, ScheduleMode mode) async {
     final tashkent = _tashkent;
     if (tashkent == null) {
       throw StateError('initializeTimeZone() was not called');
     }
-    return _plugin.zonedSchedule(
+    await _ensure(r.channel);
+    await _plugin.zonedSchedule(
       id: r.id,
       scheduledDate: tz.TZDateTime.from(r.fireAt, tashkent),
       notificationDetails: _details(r, from: r.fireAt),
@@ -126,13 +169,16 @@ final class LocalNotificationsGateway implements NotificationGateway {
   }
 
   @override
-  Future<void> show(NotificationRequest request) => _plugin.show(
-    id: request.id,
-    title: request.title,
-    body: request.body,
-    notificationDetails: _details(request, from: DateTime.now()),
-    payload: request.payload,
-  );
+  Future<void> show(NotificationRequest request) async {
+    await _ensure(request.channel);
+    await _plugin.show(
+      id: request.id,
+      title: request.title,
+      body: request.body,
+      notificationDetails: _details(request, from: DateTime.now()),
+      payload: request.payload,
+    );
+  }
 
   NotificationDetails _details(
     NotificationRequest r, {
@@ -149,8 +195,9 @@ final class LocalNotificationsGateway implements NotificationGateway {
             ? Importance.high
             : Importance.defaultImportance,
         priority: channel.urgent ? Priority.high : Priority.defaultPriority,
-        playSound: channel.sound,
-        enableVibration: channel.sound,
+        playSound: channel.playsSound,
+        sound: _soundOf(channel),
+        enableVibration: channel.playsSound,
         category: AndroidNotificationCategory.reminder,
         visibility: NotificationVisibility.public,
         color: AppColors.signal,

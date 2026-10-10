@@ -70,6 +70,13 @@ class FakeGateway implements NotificationGateway {
   @override
   Future<void> useLanguage(AppLocalizations l10n) async =>
       languageTitle = l10n.channelRemind;
+
+  /// The sound passed to the last [dropSoundChannelsExcept].
+  ReminderSound? keptSound;
+
+  @override
+  Future<void> dropSoundChannelsExcept(ReminderSound keep) async =>
+      keptSound = keep;
 }
 
 class MemoryLog implements EventLog {

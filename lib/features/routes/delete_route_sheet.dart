@@ -11,6 +11,8 @@ Future<bool> confirmDeleteRoute(BuildContext context, BusRoute route) async {
   final l10n = AppLocalizations.of(context);
   final yes = await showModalBottomSheet<bool>(
     context: context,
+    // Above the tab bar, which would otherwise cover its bottom.
+    useRootNavigator: true,
     backgroundColor: AppColors.surface,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(

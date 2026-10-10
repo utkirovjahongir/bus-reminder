@@ -14,6 +14,7 @@ import '../../core/widgets/section_label.dart';
 import '../../core/widgets/value_stepper.dart';
 import '../../domain/model/bus_route.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../notifications/notification_gateway.dart';
 import '../routes/routes_controller.dart';
 
 /// 08 Sozlamalar (design 08). The "share bus passed" switch waits for a
@@ -97,6 +98,14 @@ class SettingsScreen extends ConsumerWidget {
                   value: s.sound,
                   onChanged: c.setSound,
                 ),
+                // With the sound off the reminders are silent: nothing to pick.
+                if (s.sound)
+                  _ValueRow(
+                    label: l10n.settingsSoundChoice,
+                    value: soundName(s.reminderSound, l10n),
+                    muted: true,
+                    onTap: () => _pickSound(context, ref, s.reminderSound),
+                  ),
                 _ToggleRow(
                   label: l10n.settingsSecond,
                   hint: l10n.settingsSecondHint,
@@ -137,6 +146,31 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _pickSound(
+    BuildContext context,
+    WidgetRef ref,
+    ReminderSound current,
+  ) async {
+    final system = ref.read(systemInfoProvider);
+    final picked = await showModalBottomSheet<ReminderSound>(
+      context: context,
+      // Above the tab bar, which would otherwise cover its bottom.
+      useRootNavigator: true,
+      backgroundColor: AppColors.surface,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => _SoundSheet(
+        initial: current,
+        listen: (sound) => system.playSound(sound.raw),
+      ),
+    );
+    if (picked != null && picked != current) {
+      await ref.read(appSettingsProvider.notifier).setReminderSound(picked);
+    }
+  }
+
   Future<void> _editDefault(
     BuildContext context, {
     required String title,
@@ -149,6 +183,8 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final picked = await showModalBottomSheet<int>(
       context: context,
+      // Above the tab bar, which would otherwise cover its bottom.
+      useRootNavigator: true,
       backgroundColor: AppColors.surface,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(
@@ -424,6 +460,147 @@ class _DefaultSheetState extends State<_DefaultSheet> {
               onPressed: () => Navigator.of(context).pop(_value),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The sound's name in the app language (docs/SPEC.md §4, Sounds).
+String soundName(ReminderSound sound, AppLocalizations l10n) => switch (sound) {
+  ReminderSound.phone => l10n.soundPhone,
+  ReminderSound.bell => l10n.soundBell,
+  ReminderSound.chime => l10n.soundChime,
+  ReminderSound.beeps => l10n.soundBeeps,
+  ReminderSound.harp => l10n.soundHarp,
+};
+
+/// Every sound with a ▶ to hear it; a tap on a row picks it and plays it
+/// too. Tayyor saves the pick.
+class _SoundSheet extends StatefulWidget {
+  const _SoundSheet({required this.initial, required this.listen});
+
+  final ReminderSound initial;
+  final void Function(ReminderSound sound) listen;
+
+  @override
+  State<_SoundSheet> createState() => _SoundSheetState();
+}
+
+class _SoundSheetState extends State<_SoundSheet> {
+  late ReminderSound _picked = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.settingsSoundChoice, style: AppText.cardTitle),
+            const SizedBox(height: 6),
+            Text(l10n.soundSheetHint, style: AppText.cardBody),
+            const SizedBox(height: 12),
+            for (final sound in ReminderSound.values)
+              _SoundRow(
+                name: soundName(sound, l10n),
+                listenLabel: l10n.soundListen(soundName(sound, l10n)),
+                picked: sound == _picked,
+                onPick: () {
+                  setState(() => _picked = sound);
+                  widget.listen(sound);
+                },
+                onListen: () => widget.listen(sound),
+              ),
+            const SizedBox(height: 16),
+            PrimaryButton(
+              label: l10n.done,
+              onPressed: () => Navigator.of(context).pop(_picked),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SoundRow extends StatelessWidget {
+  const _SoundRow({
+    required this.name,
+    required this.listenLabel,
+    required this.picked,
+    required this.onPick,
+    required this.onListen,
+  });
+
+  final String name;
+  final String listenLabel;
+  final bool picked;
+  final VoidCallback onPick;
+  final VoidCallback onListen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onPick,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Row(
+            children: [
+              const SizedBox(width: 4),
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: picked ? AppColors.signal : null,
+                  border: picked
+                      ? null
+                      : Border.all(color: AppColors.border, width: 2),
+                ),
+                child: picked
+                    ? const Center(
+                        child: AppIcon(
+                          AppIcons.check,
+                          size: 16,
+                          strokeWidth: 3,
+                          color: AppColors.onLight,
+                        ),
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  name,
+                  style: AppText.bodyMedium.copyWith(
+                    fontWeight: picked ? FontWeight.w600 : null,
+                  ),
+                ),
+              ),
+              // Its own node: a separate action from picking the row.
+              Semantics(
+                container: true,
+                button: true,
+                label: listenLabel,
+                excludeSemantics: true,
+                child: IconButton(
+                  onPressed: onListen,
+                  icon: const AppIcon(
+                    AppIcons.play,
+                    size: 22,
+                    color: AppColors.tile,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

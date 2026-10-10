@@ -65,6 +65,7 @@ class _BatteryGuideState extends ConsumerState<BatteryGuideScreen> {
       mode: settings.scheduleMode,
       language: settings.language.name,
       l10n: l10n,
+      sound: settings.sound ? settings.reminderSound : null,
     );
     await ref
         .read(eventLogProvider)

@@ -54,6 +54,11 @@ class FakeSystemInfo implements SystemInfo {
     return locationAllowed;
   }
 
+  final played = <String?>[];
+
+  @override
+  Future<void> playSound(String? raw) async => played.add(raw);
+
   int notificationSettingsOpened = 0;
 
   @override

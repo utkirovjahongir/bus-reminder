@@ -38,6 +38,16 @@ class SystemInfo {
 
   static const _channel = MethodChannel('uz.twivdev.vaqtida/system');
 
+  /// Plays a reminder sound once, as a notification would (MainActivity.kt);
+  /// [raw] null is the phone's own notification sound.
+  Future<void> playSound(String? raw) async {
+    try {
+      await _channel.invokeMethod<bool>('playSound', {'raw': raw});
+    } on PlatformException {
+      // A preview that cannot play is not worth an error on screen.
+    }
+  }
+
   /// The app's notification page (MainActivity.kt), or the app page when a
   /// phone has none.
   Future<void> openNotificationSettings() async {

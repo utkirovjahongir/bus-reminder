@@ -98,6 +98,8 @@ class ArchiveScreen extends ConsumerWidget {
     ];
     return showModalBottomSheet<LocalDate>(
       context: context,
+      // Above the tab bar, which would otherwise cover its bottom.
+      useRootNavigator: true,
       backgroundColor: AppColors.surface,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(

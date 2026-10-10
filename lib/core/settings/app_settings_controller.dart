@@ -29,6 +29,13 @@ class AppSettingsController extends Notifier<AppSettings> {
   Future<void> setSound(bool on) =>
       _update(state.copyWith(sound: on), reconcile: 'ovoz');
 
+  /// Moves every pending reminder to the new sound's channels, then deletes
+  /// the other app sounds' channels (docs/SPEC.md §4, Sounds).
+  Future<void> setReminderSound(ReminderSound sound) async {
+    await _update(state.copyWith(reminderSound: sound), reconcile: 'ovoz turi');
+    await ref.read(notificationGatewayProvider).dropSoundChannelsExcept(sound);
+  }
+
   Future<void> setSecondReminder(bool on) => _update(
     state.copyWith(secondReminder: on),
     reconcile: 'ikkinchi eslatma',

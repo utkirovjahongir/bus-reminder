@@ -21,6 +21,7 @@ class AppSettings {
     this.mapNight = true,
     this.locationAsked = false,
     this.mapOpens = 0,
+    this.reminderSound = ReminderSound.phone,
   });
 
   final AppLanguage language;
@@ -51,6 +52,9 @@ class AppSettings {
   /// Stop map openings so far (pilot metric, docs/SPEC.md §7).
   final int mapOpens;
 
+  /// Both reminders play it while [sound] is on (docs/SPEC.md §4, Sounds).
+  final ReminderSound reminderSound;
+
   AppSettings copyWith({
     AppLanguage? language,
     int? defaultBufferMin,
@@ -63,6 +67,7 @@ class AppSettings {
     bool? mapNight,
     bool? locationAsked,
     int? mapOpens,
+    ReminderSound? reminderSound,
   }) => AppSettings(
     language: language ?? this.language,
     defaultBufferMin: (defaultBufferMin ?? this.defaultBufferMin).clamp(
@@ -81,6 +86,7 @@ class AppSettings {
     mapNight: mapNight ?? this.mapNight,
     locationAsked: locationAsked ?? this.locationAsked,
     mapOpens: mapOpens ?? this.mapOpens,
+    reminderSound: reminderSound ?? this.reminderSound,
     lastReconcileAt: lastReconcileAt,
     lastReconcileReason: lastReconcileReason,
   );

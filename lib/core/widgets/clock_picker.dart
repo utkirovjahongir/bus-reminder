@@ -16,6 +16,8 @@ Future<int?> showClockPicker(
 }) {
   return showModalBottomSheet<int>(
     context: context,
+    // Above the tab bar, which would otherwise cover its bottom.
+    useRootNavigator: true,
     backgroundColor: AppColors.surface,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(
