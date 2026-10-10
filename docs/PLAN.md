@@ -42,14 +42,15 @@ Settled in this review (don't reopen unless Jahongir does):
 
 ## Phase 2 — Core logic (pure Dart, fully unit-tested)
 
-- [ ] Models: `Route`, `Recurrence` (sealed), `Occurrence`, `OccurrenceOverride`, `Settings` (SPEC §2)
-- [ ] Tashkent time helper; `now` injected (SPEC §1)
-- [ ] `ReminderPlanner.plan` → `PlannedNotification` list (SPEC §3)
-- [ ] `HomeStateResolver`: hero occurrence and its state (SPEC §6)
-- [ ] `ArrivalSource` interface + `UserEnteredArrivalSource`, resolved before planning so the planner stays synchronous
-- [ ] Notification id scheme and payload codec (SPEC §4)
-- [ ] Tests: the 08:20/7/2/10 example; the 00:05 bus with the reminder on the previous day; weekday taken from the bus date; daily, weekdays, custom; day tap switches to custom; empty custom rejected; `Once` already past rejected; `Once` archived after its bus; saving at 08:05 schedules only "Hozir chiqing"; the 400 cap; overrides (Chiqdim drops leaveNow, Keyingi avtobus shifts both); ids unique over 28 days; phone time zone ≠ Tashkent; every Home state at its boundaries
-- **Done when:** every example in SPEC §3 and §6 is a passing test.
+- [x] Models (`lib/domain/model/`): `BusRoute` (Flutter owns `Route`), `RouteLimits`, `Recurrence` (sealed: `Once`, `Daily`, `Weekdays`, `Custom`), `Occurrence`, `OccurrenceOverride`; `validateRoute` → `RouteProblem`s for the wizard. Settings stay in `lib/core/settings` until Phase 4; the planner reads `ReminderSettings`
+- [x] Time (`lib/domain/time/`): `LocalDate` and `Tashkent` (fixed +05:00); `now` is always a parameter
+- [x] `ReminderPlanner.plan` → sorted `PlannedNotification`s + `toArchive` (SPEC §3)
+- [x] `resolveHomeState` → `NoActiveRoutes` / `NothingAhead` / `HeroTrip` with `Upcoming`, `TodayLater`, `LaterDay`, `LeaveNow`, `Late`, `OnTheWay`; `greetingAt` (SPEC §6)
+- [x] `markLeft` (Chiqdim) and `nextBus` (Keyingi avtobus) build the trip override
+- [x] `ArrivalSource` + `BusTimes` + `UserEnteredArrivalSource`, resolved before planning
+- [x] `NotificationIds` and `NotificationPayload` (SPEC §4)
+- [x] Tests: 88 in all, every listed case included; `lib/domain` coverage 97.8 %. A purity test keeps Flutter imports and `DateTime.now()` out of `lib/domain`. Two deliberately broken rules were each caught by their test
+- [x] **Done when:** every example in SPEC §3 and §6 is a passing test.
 
 ## Phase 3 — Notification spike on real phones (gate)
 
@@ -130,3 +131,4 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 - 2026-10-09: project folder created from the planning session (plan, design, letters). No code yet.
 - 2026-10-09: plan reviewed. Added `docs/SPEC.md` (behaviour rules), Phase 0 decisions, the notification spike as a gate, storage for per-trip overrides, screens missing from the design, the OpenStreetMap stops source, release and pilot tasks. Decided: name Vaqtida; "Keyingi avtobus" = per-route interval; development stays on this (personal) computer.
 - 2026-10-10: Phase 0 closed (`uz.twivdev.vaqtida`, stops from OSM). Phase 1 built: project, Android setup, packages, theme, fonts, l10n, router skeleton. Found that Golos Text lacks ʻ; fixed in our font cut.
+- 2026-10-10: Phase 2 done: domain layer and its tests. SPEC refined while coding: Chiqdim drops both reminders of the trip, Keyingi avtobus clears Chiqdim, the Home countdown runs across midnight, "Hozir chiqing" shows for at least a minute when the buffer is 0, a "nothing ahead" Home state.

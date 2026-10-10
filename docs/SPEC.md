@@ -6,7 +6,7 @@ The app is called **Vaqtida**.
 
 ## 1. Time
 
-- Every product time is Asia/Tashkent (UTC+05:00, no DST), whatever time zone the phone is set to. Use `tz.getLocation('Asia/Tashkent')` from the `timezone` package.
+- Every product time is Asia/Tashkent (UTC+05:00, no DST since 1992), whatever time zone the phone is set to. `lib/domain/` uses the fixed offset (`Tashkent`, `LocalDate`); the `timezone` package (`tz.getLocation('Asia/Tashkent')`) only hands instants to the notification plugin.
 - A route's `busTime` is minutes after local midnight (0–1439).
 - An **occurrence** is `(routeId, serviceDate)`; `serviceDate` is the local date **of the bus**.
 - Instants are stored as UTC and converted only for display. Times shown are 24-hour (`08:20`).
@@ -16,6 +16,8 @@ The app is called **Vaqtida**.
 ## 2. Model
 
 ### Route
+
+The Dart class is `BusRoute` (Flutter already has a `Route`). Limits live in `RouteLimits`; `validateRoute` returns the problems the wizard shows.
 
 | Field | Rule |
 | --- | --- |
@@ -70,14 +72,14 @@ remindAt = leaveAt − leadMin
 2. For each route, walk `serviceDate` from today (Tashkent) forward, up to 28 days.
 3. For each matching occurrence, emit:
    - `remind` at `remindAt`, if `remindAt > now + 5 s`;
-   - `leaveNow` at `leaveAt`, if `secondReminder` is on, `leaveAt > now + 5 s` and the occurrence has no `leftAt`;
-   - nothing for a skipped occurrence.
+   - `leaveNow` at `leaveAt`, if `secondReminder` is on and `leaveAt > now + 5 s`;
+   - nothing for an occurrence that is skipped or already left (Chiqdim tapped early must not be followed by "10 daqiqadan keyin chiqing").
 4. Save at 08:05 for the 08:20 bus (remind already past, leave not): only `leaveNow` at 08:11 is scheduled, and the summary says so. Both past: nothing today; Home handles it (§6).
 5. Sort by fire time and stop at **400** notifications (Samsung caps an app at 500 alarms; keep headroom).
 6. A `Once` route whose `busAt` has passed is reported as `toArchive`.
 7. Output is deterministic: same input, same list.
 
-**Keyingi avtobus:** `busShiftMin += intervalMin ?? 15` on that occurrence only, then reconcile that route; both its notifications move by the same amount. The route itself does not change. Example: 08:20 bus, interval 15 → reminders for the 08:35 bus (remind 08:16, leave 08:26).
+**Keyingi avtobus:** `busShiftMin += intervalMin ?? 15` on that occurrence only, then reconcile that route; both its notifications move by the same amount, and a Chiqdim on that occurrence is cleared (the user missed the bus). The route itself does not change. Example: 08:20 bus, interval 15 → reminders for the 08:35 bus (remind 08:16, leave 08:26).
 
 ## 4. Notifications
 
@@ -142,14 +144,14 @@ Idempotent and safe to run twice at once (the background isolate may race the UI
 
 | State | When | Hero |
 | --- | --- | --- |
-| Upcoming | `now < leaveAt`, leave today, ≤ 99 min | big `N` = minutes to leave, rounded up; "daqiqadan keyin uydan chiqing" |
+| Upcoming | `now < leaveAt`, ≤ 99 min (also across midnight) | big `N` = minutes to leave, rounded up; "daqiqadan keyin uydan chiqing" |
 | Today later | leave today, > 99 min | "Bugun 18:04 da chiqasiz" |
-| Later day | leave not today | "Ertaga 08:11 da chiqasiz" / "Dushanba 08:11 da chiqasiz" |
-| Leave now | `leaveAt ≤ now < leaveAt + buffer`, not left | "Hozir chiqing", the bus in X minutes |
+| Later day | leave not today, > 99 min | "Ertaga 08:11 da chiqasiz" / "Dushanba 08:11 da chiqasiz" |
+| Leave now | `leaveAt ≤ now < leaveAt + max(buffer, 1 min)`, not left | "Hozir chiqing", the bus in X minutes |
 | Late | `leaveAt + buffer ≤ now < busAt`, not left | "Shoshiling: avtobus X daqiqada" + "Keyingi avtobus" button (same rule as the notification action, §3) |
 | Left | `leftAt` set, `now < busAt` | "Yoʻldasiz · avtobus 08:20 da" |
 
-After `busAt` the hero moves to the next occurrence.
+After `busAt` the hero moves to the next occurrence. Skipped occurrences are never the hero. Active routes with no bus in the next 28 days → "nothing ahead" (a `Once` route waiting to be archived, for example).
 
 - **Chiqdim:** sets `leftAt`, cancels that occurrence's `leaveNow`, logs a tap.
 - **Avtobus oʻtdi:** logs a tap with `scheduledBusAt`; short confirmation ("Belgilandi, rahmat").

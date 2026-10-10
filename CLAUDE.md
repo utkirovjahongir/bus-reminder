@@ -12,7 +12,7 @@ Read first: `docs/MVP-REJA.md` (product plan, Uzbek), `docs/DESIGN.md` (look and
 
 ## Status
 
-Phase 1 (project setup) is built: app `Vaqtida`, package `uz.twivdev.vaqtida`, Dart package `vaqtida`. Screens are placeholders. Next: Phase 2 in `docs/PLAN.md` (core logic, pure Dart, tests first).
+Phases 1–2 are built: app `Vaqtida` (`uz.twivdev.vaqtida`, Dart package `vaqtida`), and the pure-Dart domain in `lib/domain/` (planner, Home state, ids) with its tests. Screens are placeholders. Next: Phase 3 in `docs/PLAN.md` (notification spike on real phones).
 
 ## Toolchain (same machine as sfa-mobile)
 
