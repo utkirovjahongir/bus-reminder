@@ -45,6 +45,7 @@ final class SettingsRepository {
           onboardingDone: Value(s.onboardingDone),
           scheduleMode: Value(s.scheduleMode.name),
           phone: Value(s.phone),
+          mapNight: Value(s.mapNight),
         ),
       );
 
@@ -77,5 +78,6 @@ final class SettingsRepository {
     lastReconcileAt: r.lastReconcileAt?.toUtc(),
     lastReconcileReason: r.lastReconcileReason,
     phone: r.phone,
+    mapNight: r.mapNight,
   );
 }

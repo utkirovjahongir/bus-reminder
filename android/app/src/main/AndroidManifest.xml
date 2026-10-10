@@ -2,11 +2,17 @@
     <!-- Reminders (docs/SPEC.md §4). POST_NOTIFICATIONS and VIBRATE also come
          from flutter_local_notifications; listed here so the app's needs are in
          one place. Never USE_EXACT_ALARM: Play restricts it to alarm clocks and
-         calendars. INTERNET arrives with the map (Phase 5). -->
+         calendars. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- The stop map (docs/SPEC.md §7): map tiles, and the optional "where
+         am I" button. Reminders never need either. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 
     <application
         android:label="Vaqtida"

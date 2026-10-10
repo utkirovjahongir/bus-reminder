@@ -18,6 +18,7 @@ class AppSettings {
     this.lastReconcileAt,
     this.lastReconcileReason,
     this.phone,
+    this.mapNight = true,
   });
 
   final AppLanguage language;
@@ -39,6 +40,9 @@ class AppSettings {
   /// The 9 digits after +998 (Kirish), or null without signing up.
   final String? phone;
 
+  /// The stop map at night (design 05) or by day.
+  final bool mapNight;
+
   AppSettings copyWith({
     AppLanguage? language,
     int? defaultBufferMin,
@@ -48,6 +52,7 @@ class AppSettings {
     bool? onboardingDone,
     ScheduleMode? scheduleMode,
     String? phone,
+    bool? mapNight,
   }) => AppSettings(
     language: language ?? this.language,
     defaultBufferMin: (defaultBufferMin ?? this.defaultBufferMin).clamp(
@@ -63,6 +68,7 @@ class AppSettings {
     onboardingDone: onboardingDone ?? this.onboardingDone,
     scheduleMode: scheduleMode ?? this.scheduleMode,
     phone: phone ?? this.phone,
+    mapNight: mapNight ?? this.mapNight,
     lastReconcileAt: lastReconcileAt,
     lastReconcileReason: lastReconcileReason,
   );

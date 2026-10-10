@@ -25,6 +25,7 @@ import '../../domain/time/tashkent.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'route_draft.dart';
 import 'route_wizard_controller.dart';
+import 'stop_map/stop_map.dart';
 import 'wizard_summary.dart';
 
 /// 05 → 06 → 07: add a route, or edit one ([routeId] > 0).
@@ -135,15 +136,39 @@ class _StopStepState extends ConsumerState<_StopStep> {
       widget.draft.busNumber.isNotEmpty &&
       !widget.draft.stopBuses.contains(widget.draft.busNumber);
 
+  // The map layout (docs/SPEC.md §7): search over the map, the chosen stop
+  // in a panel at the bottom whose height the map keeps clear.
+  final _searchFocus = FocusNode();
+  final _panelKey = GlobalKey();
+  double _panelHeight = 0;
+  Stop? _picked;
+
   RouteWizardController get _c =>
       ref.read(routeWizardProvider(widget.routeId).notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocus.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
     for (final c in [_name, _stop, _bus, _query]) {
       c.dispose();
     }
+    _searchFocus.dispose();
     super.dispose();
+  }
+
+  void _pick(Stop stop, AppLanguage language) {
+    _c.pickStop(stop, language.name);
+    _query.clear();
+    _searchFocus.unfocus();
+    setState(() {
+      _picked = stop;
+      _otherBus = false;
+    });
   }
 
   @override
@@ -152,23 +177,16 @@ class _StopStepState extends ConsumerState<_StopStep> {
     final d = widget.draft;
     final language = ref.watch(appSettingsProvider.select((s) => s.language));
     final chosen = d.stopName.isNotEmpty && !d.freeText;
-    final nameTooLong = d.name.trim().runes.length > RouteLimits.nameMaxLength;
+    final buildMap = ref.watch(stopMapBuilderProvider);
+    final hasStops = ref.watch(stopsAvailableProvider).value ?? false;
+    if (buildMap != null && hasStops && !d.freeText) {
+      return _mapStep(buildMap, d, l10n, language);
+    }
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
-        Text(l10n.routeNameLabel, style: AppText.label),
-        const SizedBox(height: 6),
-        TextField(
-          controller: _name,
-          style: AppText.cardTitle,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            hintText: l10n.routeNameHint,
-            errorText: nameTooLong ? l10n.problemNameLong : null,
-          ),
-          onChanged: _c.setName,
-        ),
+        ..._nameField(d, l10n),
         const SizedBox(height: 18),
         if (chosen)
           ..._chosenStop(d, l10n)
@@ -187,30 +205,7 @@ class _StopStepState extends ConsumerState<_StopStep> {
         : ref.watch(stopSearchProvider(query)).value;
     final available = ref.watch(stopsAvailableProvider).value ?? true;
     return [
-      TextField(
-        controller: _query,
-        autofocus: false,
-        style: AppText.bodyMedium.copyWith(color: AppColors.onLight),
-        cursorColor: AppColors.onLight,
-        decoration: InputDecoration(
-          hintText: l10n.stopSearchHint,
-          hintStyle: AppText.bodyMedium.copyWith(color: AppColors.textMuted),
-          fillColor: AppColors.text,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.signal, width: 2),
-          ),
-          prefixIcon: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
-            child: AppIcon(AppIcons.pin, size: 20, color: AppColors.onLight),
-          ),
-        ),
-        onChanged: (_) => setState(() {}),
-      ),
+      _searchField(l10n),
       const SizedBox(height: 10),
       if (!available)
         Text(l10n.stopsNotReady, style: AppText.cardBody)
@@ -265,6 +260,10 @@ class _StopStepState extends ConsumerState<_StopStep> {
       ),
     ),
     const SizedBox(height: 18),
+    ..._busChoice(d, l10n),
+  ];
+
+  List<Widget> _busChoice(RouteDraft d, AppLocalizations l10n) => [
     Text(
       l10n.busesAtStop(stopForPhrase(l10n, d.stopName)),
       style: AppText.label,
@@ -316,6 +315,256 @@ class _StopStepState extends ConsumerState<_StopStep> {
       ),
     ],
   ];
+
+  List<Widget> _nameField(RouteDraft d, AppLocalizations l10n) => [
+    Text(l10n.routeNameLabel, style: AppText.label),
+    const SizedBox(height: 6),
+    TextField(
+      controller: _name,
+      style: AppText.cardTitle,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        hintText: l10n.routeNameHint,
+        errorText: d.name.trim().runes.length > RouteLimits.nameMaxLength
+            ? l10n.problemNameLong
+            : null,
+      ),
+      onChanged: _c.setName,
+    ),
+  ];
+
+  Widget _searchField(AppLocalizations l10n) => TextField(
+    controller: _query,
+    focusNode: _searchFocus,
+    autofocus: false,
+    style: AppText.bodyMedium.copyWith(color: AppColors.onLight),
+    cursorColor: AppColors.onLight,
+    decoration: InputDecoration(
+      hintText: l10n.stopSearchHint,
+      hintStyle: AppText.bodyMedium.copyWith(color: AppColors.textMuted),
+      fillColor: AppColors.text,
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: AppColors.signal, width: 2),
+      ),
+      prefixIcon: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12),
+        child: AppIcon(AppIcons.pin, size: 20, color: AppColors.onLight),
+      ),
+    ),
+    onChanged: (_) => setState(() {}),
+  );
+
+  /// The search field and its margins, which the map keeps clear.
+  static const _searchTop = 8.0 + 56 + 8;
+
+  Widget _mapStep(
+    StopMapBuilder buildMap,
+    RouteDraft d,
+    AppLocalizations l10n,
+    AppLanguage language,
+  ) {
+    final stopId = d.stopId;
+    final chosen = stopId == null
+        ? null
+        : _picked?.id == stopId
+        ? _picked
+        : ref.watch(stopByIdProvider(stopId)).value;
+    final query = _query.text.trim();
+    final searching = query.isNotEmpty || _searchFocus.hasFocus;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measurePanel());
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: buildMap(
+            StopMapProps(
+              chosen: chosen,
+              night: ref.watch(appSettingsProvider.select((s) => s.mapNight)),
+              top: _searchTop,
+              bottom: searching ? 0 : _panelHeight,
+              onPick: (stop) => _pick(stop, language),
+              onNightChanged: ref
+                  .read(appSettingsProvider.notifier)
+                  .setMapNight,
+            ),
+          ),
+        ),
+        Positioned(
+          top: 8,
+          left: 16,
+          right: 16,
+          bottom: query.isEmpty ? null : 8,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // A shadow keeps the light field apart from a day map.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x40000000),
+                      blurRadius: 12,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: _searchField(l10n),
+              ),
+              if (query.isNotEmpty)
+                Flexible(child: _mapResults(l10n, language, query)),
+            ],
+          ),
+        ),
+        if (!searching)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            // Re-measured on every size change, the animation frames too.
+            child: NotificationListener<SizeChangedLayoutNotification>(
+              onNotification: (_) {
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _measurePanel(),
+                );
+                return true;
+              },
+              child: SizeChangedLayoutNotifier(
+                child: KeyedSubtree(key: _panelKey, child: _panel(d, l10n)),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _measurePanel() {
+    if (!mounted) return;
+    final height = _panelKey.currentContext?.size?.height ?? 0;
+    if ((height - _panelHeight).abs() > 0.5) {
+      setState(() => _panelHeight = height);
+    }
+  }
+
+  Widget _mapResults(
+    AppLocalizations l10n,
+    AppLanguage language,
+    String query,
+  ) {
+    final results = ref.watch(stopSearchProvider(query)).value;
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: switch (results) {
+        null => const SizedBox(height: 56),
+        [] => Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(l10n.stopNotFound, style: AppText.cardBody),
+        ),
+        _ => ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+          children: [
+            for (final stop in results)
+              _StopRow(
+                stop: stop,
+                language: language,
+                towards: l10n.stopTowards,
+                onTap: () => _pick(stop, language),
+              ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.osmCredit,
+              style: AppText.cardBody.copyWith(fontSize: 12),
+            ),
+          ],
+        ),
+      },
+    );
+  }
+
+  /// The bottom panel: a hint until a stop is picked; then the stop, its
+  /// buses and the route name.
+  Widget _panel(RouteDraft d, AppLocalizations l10n) {
+    final chosen = d.stopName.isNotEmpty;
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.bg,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 200),
+        alignment: Alignment.topCenter,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: chosen
+                ? [
+                    Row(
+                      children: [
+                        const AppIcon(AppIcons.pin, color: AppColors.tile),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(d.stopName, style: AppText.cardTitle),
+                              if (d.stopTowards case final towards?)
+                                Text(
+                                  l10n.stopTowards(towards),
+                                  style: AppText.cardBody,
+                                ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l10n.stopChange,
+                          onPressed: () {
+                            setState(() => _picked = null);
+                            _c.clearStop();
+                          },
+                          icon: const AppIcon(
+                            AppIcons.close,
+                            size: 20,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    ..._busChoice(d, l10n),
+                    const SizedBox(height: 16),
+                    ..._nameField(d, l10n),
+                  ]
+                : [
+                    Text(l10n.mapHint, style: AppText.cardBody),
+                    const SizedBox(height: 4),
+                    TextLinkButton(
+                      label: l10n.stopNotListed,
+                      color: AppColors.tile,
+                      onPressed: _c.useFreeText,
+                    ),
+                  ],
+          ),
+        ),
+      ),
+    );
+  }
 
   List<Widget> _typedStop(RouteDraft d, AppLocalizations l10n) => [
     Text(l10n.stopNameLabel, style: AppText.label),

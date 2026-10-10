@@ -58,7 +58,7 @@ Both are Google Fonts, bundled as assets (the app must work offline): static cut
 | 2 | `02-ruxsatlar` | Notifications, exact alarm (highlighted until granted), location optional |
 | 3 | `03-bosh-ekran` | Hero card for the next route: "8 daqiqadan keyin uydan chiqing", leave / walk / bus times, stop, buttons "Avtobus o'tdi" and "Chiqdim"; list of other routes; FAB "Yo'nalish qo'shish" |
 | 4 | `04-eslatma` | Notification previews: first ("10 daqiqadan keyin chiqing", actions Chiqdim / Keyingi avtobus) and second ("Hozir chiqing", signal-coloured) |
-| 5 | `05-bekat-va-avtobus` | Step 1/3: route name, map with stops, search, bus chips for the chosen stop |
+| 5 | `05-bekat-va-avtobus` | Step 1/3: route name, map with stops, search, bus chips for the chosen stop. Built differently at Jahongir's request (2026-10-11): the map fills the step, search floats on it, the stop, its buses and the name are in a bottom panel (SPEC §7) |
 | 6 | `06-yurish-vaqti` | Step 2/3: walking minutes stepper (big), buffer and reminder-lead steppers, live preview Eslatma → Chiqish → Avtobus |
 | 7 | `07-vaqt-va-takrorlash` | Step 3/3: Bir marta / Har kuni / Ish kunlari / Tanlangan kunlar; date strip (once) or weekday chips; time mode switch; summary sentence of when we will remind |
 | 8 | `08-sozlamalar` | Language, default buffer and lead, toggles (sound, second reminder, share "bus passed"), archive of one-time routes |

@@ -37,6 +37,20 @@ class FakeSystemInfo implements SystemInfo {
     return true;
   }
 
+  bool locationAllowed = false;
+
+  /// What the user answers Android's location dialog.
+  bool grantLocationOnRequest = true;
+
+  @override
+  Future<bool> locationGranted() async => locationAllowed;
+
+  @override
+  Future<bool> requestLocation() async {
+    if (grantLocationOnRequest) locationAllowed = true;
+    return locationAllowed;
+  }
+
   int notificationSettingsOpened = 0;
 
   @override

@@ -198,21 +198,22 @@ After `busAt` the hero moves to the next occurrence. Skipped occurrences are nev
 
 ### Map (step 05)
 
-- **When:** only in a build with `YANDEX_MAPKIT_API_KEY` (`--dart-define-from-file=secrets.json`, git-ignored) and with stops bundled. Without the key (tests, a build without secrets) step 05 is search only, as before; free-text mode hides the map too.
-- **What:** `yandex_maps_mapkit_lite`, display only: no routing, no Yandex search or geocoder. The markers are our stops (OSM), not Yandex's. MapKit starts lazily the first time the map is shown, with the app language as locale; `onStart`/`onStop` follow the map's visibility and the app lifecycle. Night mode, to sit on the dark screen.
-- **Layout (design 05):** a 250 dp card, radius 24, under the name field. The search field overlaps its bottom edge by 26 dp. Yandex logo bottom-left above that overlap (it must stay visible); "© OpenStreetMap" top-right; locate button bottom-right.
-- **Camera:** the chosen stop at zoom 16; else the user's position when location is already allowed; else Tashkent centre (41.3111, 69.2797) at zoom 12.
+- **When:** only in a build with `YANDEX_MAPKIT_API_KEY` (`--dart-define-from-file=secrets.json`, git-ignored) and with stops bundled. Without the key (tests, a build without secrets) step 05 is the search list as before; free-text mode ("Roʻyxatda yoʻq") leaves the map for the typed form.
+- **What:** `yandex_maps_mapkit_lite`, display only: no routing, no Yandex search or geocoder. The markers are our stops (OSM), not Yandex's. MapKit starts lazily the first time the map is shown, with the app language as locale; `onStart`/`onStop` follow the map and the app lifecycle. Rotation and tilt are off.
+- **Layout (changed from design 05 at Jahongir's request, 2026-10-11):** the map fills step 1. The search field floats at the top (with a shadow, so it reads on a day map) and lists results over the map while typing. A panel at the bottom says "Bekatni xaritadan bosing yoki nomini qidiring" with "Roʻyxatda yoʻq?" until a stop is picked; then it holds the stop (name, direction, ✕ to unpick), its bus chips and the route name. Typing in search hides the panel. The map keeps the chosen stop centred between the search field and the panel and puts its own things above the panel: Yandex logo bottom-right (it must stay visible), "© OpenStreetMap" bottom-left, a day/night button and a locate button on the right.
+- **Day / night:** night by default (the screen is dark); the sun/moon button switches it and `settings.mapNight` (schema v3) remembers it.
+- **Camera:** a picked stop, from search or the map, flies there (zoom 16, or closer if the user already was). Opening: the chosen stop (editing); else the user's position when location is already allowed; else Tashkent centre (41.3111, 69.2797) at zoom 12.
 - **Stops:** shown from zoom 14: those inside the visible region, nearest the centre first, at most 150, refreshed when the camera stops. Below zoom 14 the map says "Bekatlarni koʻrish uchun yaqinlashtiring". Marker: a 26 dp ring (`tile` on `surface`); the chosen stop: a 30 dp `signal` dot with a 4 dp asphalt ring and its name in a `signal` pill above it.
-- **Tap a marker** = pick that stop, exactly like a search result (name and direction in the app language, its buses). Both sides of a road are markers; the chosen card shows `towards`.
-- **Location (optional):** the locate button asks for "while using the app" location the first time. Granted: the map shows the user's dot and moves there (zoom 16). Denied or no fix in 10 s: a one-line note, nothing else changes. The position is never stored. Ruxsatlar shows the same permission as an optional card.
-- **Gestures:** the map takes drags inside the scrolling step.
+- **Tap a marker** = pick that stop, exactly like a search result (name and direction in the app language, its buses). Both sides of a road are markers; the panel shows `towards`.
+- **Location (optional):** the locate button asks for "while using the app" location the first time. Granted: the map shows the user's position and moves there (zoom 16). Denied or no fix in 10 s: a one-line note, nothing else changes. The position is never stored. Ruxsatlar shows the same permission as an optional card, only in builds with the map.
+- **APK:** MapKit adds a 20–30 MB native library per ABI, so release builds keep only the ABIs `--target-platform` names and store native libraries compressed (the pilot APK with the map: 40 MB).
 
 ### OpenStreetMap attribution
 
 The OSMF guidelines want the credit visible where the data is shown, without a tap; an About screen alone is not enough. The text is "© OpenStreetMap", linked to `https://www.openstreetmap.org/copyright`.
 
 - **Step 05, stop search:** one small `textMuted` line under the results: "Bekatlar: © OpenStreetMap".
-- **Map:** a small label in a corner, apart from the Yandex logo: the basemap is Yandex, only the stop markers are OSM.
+- **Map:** "© OpenStreetMap" in the bottom-left corner, apart from the Yandex logo (bottom-right): the basemap is Yandex, only the stop markers are OSM.
 - **About in Settings:** full credit and a note that the stops file is under ODbL.
 - Not needed on Home or in notifications: there the stop is the user's own saved route.
 - The stops file inside the APK is a derived database, so it stays under ODbL and is shared on request.

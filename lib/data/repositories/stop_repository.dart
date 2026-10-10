@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/geo/geo.dart';
 import '../../domain/model/stop.dart';
 import '../db/app_database.dart';
 import '../settings/settings_repository.dart';
@@ -54,6 +55,29 @@ final class StopRepository {
       ..orderBy([
         (s) => OrderingTerm.asc(s.buses.equals('')),
         (s) => OrderingTerm.asc(s.nameUz),
+      ])
+      ..limit(limit);
+    return [for (final r in await select.get()) _toDomain(r)];
+  }
+
+  /// Stops inside [box], nearest to its centre first, at most [limit]: the
+  /// markers of the map (docs/SPEC.md §7). Longitude is shrunk by the
+  /// cosine of Tashkent's latitude so "nearest" means metres.
+  Future<List<Stop>> inBox(GeoBox box, {int limit = 150}) async {
+    const lngScale = 0.75; // cos 41.3°
+    final c = box.centre;
+    final select = _db.select(_db.stops)
+      ..where(
+        (s) =>
+            s.lat.isBetweenValues(box.south, box.north) &
+            s.lng.isBetweenValues(box.west, box.east),
+      )
+      ..orderBy([
+        (s) {
+          final dLat = s.lat - Variable(c.lat);
+          final dLng = (s.lng - Variable(c.lng)) * const Constant(lngScale);
+          return OrderingTerm.asc(dLat * dLat + dLng * dLng);
+        },
       ])
       ..limit(limit);
     return [for (final r in await select.get()) _toDomain(r)];

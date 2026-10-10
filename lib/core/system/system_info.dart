@@ -28,6 +28,14 @@ class SystemInfo {
   /// The app's system settings page (battery, autostart, notifications).
   Future<bool> openAppSettingsPage() => openAppSettings();
 
+  /// "While using the app" location, for the map's locate button. Optional:
+  /// nothing about reminders needs it.
+  Future<bool> locationGranted() => Permission.locationWhenInUse.isGranted;
+
+  /// Asks Android; false when refused (then the map just stays where it is).
+  Future<bool> requestLocation() async =>
+      (await Permission.locationWhenInUse.request()).isGranted;
+
   static const _channel = MethodChannel('uz.twivdev.vaqtida/system');
 
   /// The app's notification page (MainActivity.kt), or the app page when a

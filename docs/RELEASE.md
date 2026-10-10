@@ -87,10 +87,10 @@ Kalitni Claude yaratmaydi va parolni chatga yozmang.
    ```
 
    ```bash
-   flutter build apk --release --target-platform android-arm,android-arm64
+   flutter build apk --release --target-platform android-arm,android-arm64 --dart-define-from-file=secrets.json
    ```
 
-   Natija: `build/app/outputs/flutter-apk/app-release.apk` (2026-10-10 da 39 MB; Android 8.0 va yangi, ARM telefonlar). Xarita qoʻshilgach buyruqqa `--dart-define=YANDEX_MAPKIT_API_KEY=<kalit>` qoʻshiladi; Yandex kalitini hech qayerga yozmang va commit qilmang.
+   Natija: `build/app/outputs/flutter-apk/app-release.apk` (2026-10-11 da xarita bilan 40 MB; Android 8.0 va yangi, ARM telefonlar). `secrets.json` (git-ignored, namunasi `secrets.example.json`) Yandex MapKit kalitini beradi; usiz build xaritasiz chiqadi va bekat faqat qidiruvdan tanlanadi. Kalitni hech qayerga yozmang va commit qilmang.
 
    Chiqishda “signed with the debug key” yozuvi boʻlsa, **toʻxtang**: `key.properties` topilmadi.
 

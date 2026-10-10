@@ -1,3 +1,5 @@
+import '../geo/geo.dart';
+
 /// A bus stop from the bundled stops data (docs/SPEC.md §7). The two sides
 /// of a road are two stops; [towardsUz] / [towardsRu] tell them apart.
 final class Stop {
@@ -28,4 +30,6 @@ final class Stop {
 
   String? towards(String languageCode) =>
       languageCode == 'ru' ? towardsRu : towardsUz;
+
+  GeoPoint get point => GeoPoint(lat, lng);
 }

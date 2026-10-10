@@ -160,3 +160,8 @@ final stopSearchProvider = FutureProvider.autoDispose
 final stopsAvailableProvider = FutureProvider.autoDispose<bool>(
   (ref) async => await ref.read(stopRepositoryProvider).count() > 0,
 );
+
+/// The chosen stop with its place, for the map (step 1).
+final stopByIdProvider = FutureProvider.autoDispose.family<Stop?, String>(
+  (ref, id) => ref.read(stopRepositoryProvider).byId(id),
+);

@@ -4,7 +4,7 @@ Vaqtida 0.1 (pilot). Maʼlumotlar bilan ishlash oʻzgarsa, bu sahifa oldindan ya
 
 ## Oʻzbekcha
 
-**Qisqasi:** Vaqtida'da hisob ham, server ham yoʻq. Maʼlumotlaringiz telefoningizda saqlanadi va bizga kelmaydi. Ilovaning internetga ulanishga ruxsati yoʻq, shuning uchun u hech narsani yubora olmaydi.
+**Qisqasi:** Vaqtida'da hisob ham, server ham yoʻq. Maʼlumotlaringiz telefoningizda saqlanadi va bizga kelmaydi. Internet faqat bekat tanlash ekranidagi xarita uchun kerak.
 
 **Telefonda nima saqlanadi**
 
@@ -16,9 +16,11 @@ Vaqtida 0.1 (pilot). Maʼlumotlar bilan ishlash oʻzgarsa, bu sahifa oldindan ya
 
 **Nima qilinmaydi**
 
-- Ilova joylashuvingizni olmaydi.
+- Joylashuv faqat xaritada “Men qayerdaman”ni bosib, ruxsat bersangiz ishlatiladi: xarita siz turgan joyga suriladi. Ilova uni saqlamaydi va bizga yubormaydi.
 - Reklama, analitika va kuzatuv yoʻq.
 - Telefon raqamingiz hech qayerga yuborilmaydi.
+
+**Xarita.** Bekat tanlash ekranidagi xarita Yandex MapKit orqali koʻrsatiladi: xarita ochilganda telefon xarita tasvirlarini Yandex serverlaridan yuklaydi, Yandex bu soʻrovlarni (texnik maʼlumotlari, masalan IP manzil bilan) oʻz maxfiylik siyosatiga koʻra qayta ishlaydi. Yoʻnalishlaringiz, eslatmalar va telefon raqamingiz Yandex'ga yuborilmaydi. Xaritasiz ham bekatni qidiruvdan tanlash mumkin.
 
 **Siz oʻzingiz ulashganingizda.** Diagnostika'da “Hisobotni ulashish”ni bossangiz, hisobot matni siz tanlagan ilovaga (masalan, Telegram'ga) oʻtadi. Unda: telefon rusumi va Android versiyasi, ruxsatlar holati, rejalashtirilgan eslatmalar (bekat va avtobus), jurnal va bosilgan tugmalar (bekat, avtobus, vaqt). Telefon raqami unda yoʻq.
 
@@ -26,11 +28,11 @@ Vaqtida 0.1 (pilot). Maʼlumotlar bilan ishlash oʻzgarsa, bu sahifa oldindan ya
 
 **Oʻchirish.** Ilovani oʻchirsangiz yoki Android sozlamalarida uning maʼlumotlarini tozalasangiz, hamma maʼlumot telefondan oʻchadi.
 
-**Keyinchalik.** Xarita qoʻshilganda ilova xaritani yuklash uchun internetdan foydalanadi; joylashuv ruxsati ixtiyoriy boʻladi. Biror maʼlumot serverga yuboriladigan boʻlsa (masalan, umumiy “Avtobus oʻtdi”), bu sahifa oldindan yangilanadi va ilova sizdan rozilik soʻraydi.
+**Keyinchalik.** Biror maʼlumot serverga yuboriladigan boʻlsa (masalan, umumiy “Avtobus oʻtdi”), bu sahifa oldindan yangilanadi va ilova sizdan rozilik soʻraydi.
 
 ## Русский
 
-**Коротко:** в Vaqtida нет ни аккаунтов, ни сервера. Ваши данные хранятся на телефоне и к нам не попадают. У приложения нет разрешения на доступ в интернет, поэтому оно ничего не может отправить.
+**Коротко:** в Vaqtida нет ни аккаунтов, ни сервера. Ваши данные хранятся на телефоне и к нам не попадают. Интернет нужен только карте на экране выбора остановки.
 
 **Что хранится на телефоне**
 
@@ -42,9 +44,11 @@ Vaqtida 0.1 (pilot). Maʼlumotlar bilan ishlash oʻzgarsa, bu sahifa oldindan ya
 
 **Чего приложение не делает**
 
-- Не получает ваше местоположение.
+- Местоположение используется, только если на карте нажать «Где я» и разрешить доступ: карта переходит туда, где вы находитесь. Приложение его не сохраняет и нам не отправляет.
 - Нет рекламы, аналитики и отслеживания.
 - Номер телефона никуда не отправляется.
+
+**Карта.** Карта на экране выбора остановки показывается через Yandex MapKit: при её открытии телефон загружает изображения карты с серверов Яндекса, и Яндекс обрабатывает эти запросы (с техническими данными, например IP-адресом) по своей политике конфиденциальности. Ваши маршруты, напоминания и номер телефона Яндексу не передаются. Без карты остановку можно найти поиском.
 
 **Когда вы делитесь сами.** Если в Диагностике нажать «Поделиться отчётом», текст отчёта передаётся в выбранное вами приложение (например, в Telegram). В нём: модель телефона и версия Android, состояние разрешений, запланированные напоминания (остановка и автобус), журнал и нажатия (остановка, автобус, время). Номера телефона в отчёте нет.
 
@@ -52,4 +56,4 @@ Vaqtida 0.1 (pilot). Maʼlumotlar bilan ishlash oʻzgarsa, bu sahifa oldindan ya
 
 **Удаление.** Если удалить приложение или очистить его данные в настройках Android, все данные удаляются с телефона.
 
-**Позже.** Когда появится карта, приложение будет загружать её из интернета; разрешение на местоположение будет необязательным. Если какие-то данные будут отправляться на сервер (например, общие «Автобус прошёл»), эта страница обновится заранее и приложение попросит вашего согласия.
+**Позже.** Если какие-то данные будут отправляться на сервер (например, общие «Автобус прошёл»), эта страница обновится заранее и приложение попросит вашего согласия.

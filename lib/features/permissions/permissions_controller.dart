@@ -69,3 +69,8 @@ Future<void> finishOnboarding(BuildContext context, WidgetRef ref) async {
   await ref.read(appSettingsProvider.notifier).completeOnboarding();
   if (context.mounted) context.go(AppRoutes.home);
 }
+
+/// Location for the map's "where am I" (optional; Ruxsatlar shows it).
+final locationGrantedProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.read(systemInfoProvider).locationGranted(),
+);

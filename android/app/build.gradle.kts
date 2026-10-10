@@ -48,6 +48,28 @@ android {
         // From pubspec.yaml. Split APKs add 1000 * ABI number automatically.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Only the ABIs `flutter build --target-platform` asked for: MapKit
+        // ships a 20-30 MB library for every ABI, and Flutter filters only
+        // its own. Not with --split-per-abi, which sets the ABIs itself.
+        val abiOf = mapOf(
+            "android-arm" to "armeabi-v7a",
+            "android-arm64" to "arm64-v8a",
+            "android-x64" to "x86_64",
+        )
+        val platforms = (project.findProperty("target-platform") as String?)?.split(",")
+        if (platforms != null && project.findProperty("split-per-abi") == null) {
+            ndk {
+                abiFilters.clear() // Flutter put every ABI here
+                abiFilters += platforms.mapNotNull { abiOf[it.trim()] }
+            }
+        }
+    }
+
+    packaging {
+        // Native libraries compressed inside the APK: about half the
+        // download for pilot users on mobile data (docs/RELEASE.md).
+        jniLibs { useLegacyPackaging = true }
     }
 
     signingConfigs {
@@ -76,6 +98,8 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // MapKit's location manager (its Flutter quick start asks for it).
+    implementation("com.google.android.gms:play-services-location:21.1.0")
 }
 
 flutter {

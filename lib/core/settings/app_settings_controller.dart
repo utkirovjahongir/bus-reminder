@@ -42,6 +42,10 @@ class AppSettingsController extends Notifier<AppSettings> {
   Future<void> setScheduleMode(ScheduleMode mode) =>
       _update(state.copyWith(scheduleMode: mode), reconcile: 'rejim');
 
+  /// Day or night stop map; reminders are not affected.
+  Future<void> setMapNight(bool night) =>
+      _update(state.copyWith(mapNight: night));
+
   Future<void> _update(AppSettings next, {String? reconcile}) async {
     state = next;
     await ref.read(settingsRepositoryProvider).save(next);

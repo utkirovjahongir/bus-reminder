@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/di/providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/system/permissions.dart';
 import '../../core/theme/app_colors.dart';
@@ -14,11 +17,12 @@ import '../../core/widgets/step_bar.dart';
 import '../../core/widgets/surface_card.dart';
 import '../../core/widgets/text_link_button.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../route_wizard/stop_map/stop_map.dart';
 import 'permissions_controller.dart';
 
 /// 02 Ruxsatlar (design 02): notifications and exact alarms, each granted
 /// or with its button; refreshed when the user returns from Android's page.
-/// Location comes with the map (docs/PLAN.md, Phase 5).
+/// Location is an optional third card, shown when the build has the map.
 class PermissionsScreen extends ConsumerStatefulWidget {
   const PermissionsScreen({super.key});
 
@@ -33,7 +37,10 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.read(permissionsProvider.notifier).refresh(),
+      onResume: () {
+        unawaited(ref.read(permissionsProvider.notifier).refresh());
+        ref.invalidate(locationGrantedProvider);
+      },
     );
   }
 
@@ -104,6 +111,10 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
               action: l10n.permAllow,
               onAction: controller.requestExactAlarms,
             ),
+            if (ref.watch(stopMapBuilderProvider) != null) ...[
+              const SizedBox(height: 12),
+              const _LocationCard(),
+            ],
             const SizedBox(height: 32),
             PrimaryButton(label: l10n.start, onPressed: () => _start(p)),
             if (missing) ...[
@@ -212,6 +223,63 @@ class _CardButton extends StatelessWidget {
             child: Text(label, style: AppText.button.copyWith(fontSize: 15)),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Optional (design 02): only the map's "where am I" uses it.
+class _LocationCard extends ConsumerWidget {
+  const _LocationCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final granted = ref.watch(locationGrantedProvider).value;
+    return SurfaceCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const IconTile(AppIcons.pin, outlined: true),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: l10n.permLocationTitle,
+                    style: AppText.cardTitle,
+                    children: [
+                      TextSpan(
+                        text: ' · ${l10n.permOptional}',
+                        style: AppText.cardBody.copyWith(fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(l10n.permLocationBody, style: AppText.cardBody),
+                if (granted == false)
+                  TextButton(
+                    onPressed: () async {
+                      await ref.read(systemInfoProvider).requestLocation();
+                      ref.invalidate(locationGrantedProvider);
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.tile,
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: Text(l10n.permAllow),
+                  ),
+              ],
+            ),
+          ),
+          if (granted == true) ...[
+            const SizedBox(width: 8),
+            StatusPill(l10n.permGranted),
+          ],
+        ],
       ),
     );
   }

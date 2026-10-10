@@ -110,6 +110,10 @@ class Settings extends Table {
   /// phone until there is a backend. Null: started without signing up.
   TextColumn get phone => text().nullable()();
 
+  /// Schema v3. The stop map in night mode (design 05) or day mode; the
+  /// moon/sun button on the map switches it.
+  BoolColumn get mapNight => boolean().withDefault(const Constant(true))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
