@@ -32,6 +32,7 @@ flutter build apk --release --split-per-abi
 - Bash tool quirks on this machine: a command longer than about 8 KB is silently cut off, and `\\` collapses even inside quoted heredocs. Write large Dart or ARB files, and anything containing a backslash, with the Write tool.
 - What goes on a phone: a release APK, never `app-debug.apk` or an emulator build.
 - `YANDEX_MAPKIT_API_KEY` is the only secret. Use a **separate key** from the SFA one.
+- Stops in `assets/stops_tashkent.json` are built by `dart run tool/stops/import_osm.dart --version N` from OpenStreetMap only (bump N on every change; hand fixes in `tool/stops/overrides.json`).
 - Fonts in `assets/fonts/` are built by `tool/fonts/make_fonts.py` (needs `pip install fonttools`). Don't replace them with files straight from Google Fonts: Golos Text has no ʻ glyph, and the script adds it.
 
 ## Stack (decided)

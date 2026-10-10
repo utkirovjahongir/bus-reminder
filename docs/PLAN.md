@@ -97,12 +97,12 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 - [ ] **Waiting for the Yandex MapKit key.** Map stop picker (last): yandex_maps_mapkit_lite, display only, key through `--dart-define`; without a key the wizard falls back to search; the Yandex logo stays visible
 - **Done when:** the whole flow works on a phone in uz and ru, with widget tests for wizard validation and Home states on a fake clock.
 
-## Phase 6 — Stops data (parallel track: can start now)
+## Phase 6 — Stops data
 
-- [ ] Ask the pilot users which stop and bus they actually use; that picks the first 10–20 routes
-- [ ] Import from OpenStreetMap through Overpass: an open-licence (ODbL) source, not scraping. On 2026-10-09 the Tashkent area had about 2 080 bus stops and 125 route relations covering 67 route numbers. Importer in `tool/`, manual fixes in `tool/stops_overrides.json`, output per SPEC §7
-- [ ] Field-check the chosen routes: names, side of the road, bus numbers
-- [ ] OpenStreetMap attribution where the stops are shown, without a tap (SPEC §7): under the stop search, in the map corner, plus licence details in About. The bundled stops file stays under ODbL
+- [ ] Ask the pilot users which stop and bus they actually use; their routes are field-checked first (Jahongir)
+- [x] Import from OpenStreetMap (ODbL, not scraping): `dart run tool/stops/import_osm.dart --version N` (downloads from Overpass, or `--input` a saved answer). Pairs each stop position with its platform, keeps unnamed ones out, writes Latin bus numbers and Uzbek ʻ/ʼ. 2026-10-10: 1977 stops, 1745 with buses, 61 bus numbers, 450 KB (dataVersion 1). Hand fixes in `tool/stops/overrides.json` survive re-imports
+- [ ] Field-check the pilot routes: names (175 stops have no Uzbek name in OSM and show the Russian one; some Russian names are wrong, e.g. "Abdulla Qodiriy bogʻi" = "Мечеть"), side of the road, bus numbers. Fix in overrides.json, or better in OSM itself
+- [x] OpenStreetMap attribution where the stops are shown (stop search, About; the map label comes with the map)
 - [ ] Ask ATTO / Toshshahartransxizmat for the official stop list as part of the open requests
 
 ## Phase 7 — Release and pilot

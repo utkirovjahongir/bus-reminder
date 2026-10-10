@@ -192,6 +192,7 @@ After `busAt` the hero moves to the next occurrence. Skipped occurrences are nev
 - The two sides of a road are separate stops; the picker shows `towards` so the user picks the right one.
 - Search normalisation: lowercase; `'` `’` `` ` `` `ʻ` `ʼ` folded into one form; Cyrillic transliterated to Latin, so "новза" and "novza" both find Novza; prefix match on any word.
 - Free-text fallback ("Roʻyxatda yoʻq"): `stopId` null, `stopName` and `busNumber` as typed.
+- Built by `tool/stops/import_osm.dart` from OSM bus routes: a stop position followed by its platform counts as the platform (where people stand); a route that lists only the stop position joins the platform another route paired with it; unnamed stops are dropped; `towards` is the most common `to` of the routes calling there (ties: first by name); bus refs are upper-case Latin ("9Т" → "9T"); Uzbek names get ʻ after o/g and ʼ elsewhere. `tool/stops/overrides.json` (`remove`, `set`, `add`) is applied last.
 
 ### OpenStreetMap attribution
 

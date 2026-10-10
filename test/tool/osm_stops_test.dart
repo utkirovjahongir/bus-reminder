@@ -1,0 +1,178 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vaqtida/data/stops/stops_asset.dart';
+
+import '../../tool/stops/osm_stops.dart';
+
+Map<String, Object?> node(int id, Map<String, String> tags) => {
+  'type': 'node',
+  'id': id,
+  'lat': 41.3 + id / 1000,
+  'lon': 69.2 + id / 1000,
+  'tags': tags,
+};
+
+Map<String, Object?> route(
+  String ref,
+  List<(String, int, String)> members, {
+  String? to,
+  String? toRu,
+}) => {
+  'type': 'relation',
+  'id': ref.hashCode,
+  'tags': {
+    'type': 'route',
+    'route': 'bus',
+    'ref': ref,
+    'to': ?to,
+    'to:ru': ?toRu,
+  },
+  'members': [
+    for (final (type, ref, role) in members)
+      {'type': type, 'ref': ref, 'role': role},
+  ],
+};
+
+final overpass = <String, Object?>{
+  'elements': [
+    node(1, {'public_transport': 'stop_position', 'name': 'Новза'}),
+    node(2, {
+      'public_transport': 'platform',
+      'name:uz': 'Novza',
+      'name:ru': 'Новза',
+    }),
+    node(3, {'public_transport': 'stop_position', 'name': "Yo'ldosh ko'chasi"}),
+    {
+      'type': 'way',
+      'id': 5,
+      'center': {'lat': 41.31, 'lon': 69.25},
+      'tags': {'public_transport': 'platform', 'name': 'Chorsu'},
+    },
+    node(9, {'highway': 'bus_stop', 'name': 'Eski stop'}),
+    node(10, {'public_transport': 'platform'}), // no name anywhere
+    route(
+      '51',
+      [('node', 1, 'stop'), ('node', 2, 'platform'), ('node', 3, 'stop')],
+      to: 'Chorsu',
+      toRu: 'Чорсу',
+    ),
+    route('67', [('node', 1, 'stop')], to: 'Olmazor'),
+    route('99', [('node', 10, 'platform')]),
+    route('9Т', [('way', 5, 'platform')], to: 'Sergeli'),
+  ],
+};
+
+Map<String, Map<String, Object?>> byId(Map<String, Object?> asset) => {
+  for (final s in (asset['stops']! as List).cast<Map<String, Object?>>())
+    s['id']! as String: s,
+};
+
+void main() {
+  final asset = buildStops(overpass, dataVersion: 3, generatedAt: '2026-10-10');
+  final stops = byId(asset);
+
+  test('a stop and its platform become one stop: the platform', () {
+    final novza = stops['osm:n2']!;
+    expect(novza['name'], {'uz': 'Novza', 'ru': 'Новза'});
+    expect(stops, isNot(contains('osm:n1')));
+    // Route 67 lists only the stop position; it joins the same platform.
+    expect(novza['buses'], ['51', '67']);
+    // A tie between the two directions: the first by name, every time.
+    expect(novza['towards'], {'uz': 'Chorsu', 'ru': 'Чорсу'});
+  });
+
+  test('a stop without a platform stays, named from its own tags', () {
+    final yoldosh = stops['osm:n3']!;
+    expect(yoldosh['name'], {
+      'uz': 'Yoʻldosh koʻchasi',
+      'ru': "Yo'ldosh ko'chasi",
+    });
+    expect(yoldosh['towards'], {'uz': 'Chorsu', 'ru': 'Чорсу'});
+  });
+
+  test('platform ways use their centre; refs are written in Latin', () {
+    final chorsu = stops['osm:w5']!;
+    expect((chorsu['lat'], chorsu['lng']), (41.31, 69.25));
+    expect(chorsu['buses'], ['9T']);
+  });
+
+  test('a named bus stop no route uses is kept; unnamed ones are not', () {
+    expect(stops['osm:n9']!['buses'], isEmpty);
+    expect(stops, isNot(contains('osm:n10')));
+  });
+
+  test('the result is what the app reads', () {
+    final parsed = StopsAsset.parse(jsonEncode(asset));
+    expect(parsed.dataVersion, 3);
+    expect(parsed.stops.map((s) => s.id), [
+      'osm:n2',
+      'osm:n3',
+      'osm:n9',
+      'osm:w5',
+    ]);
+    expect(asset['license'], contains('OpenStreetMap'));
+  });
+
+  test('overrides remove, fix and add, and survive a re-import', () {
+    final fixed = byId(
+      buildStops(
+        overpass,
+        dataVersion: 4,
+        generatedAt: '2026-10-10',
+        overrides: {
+          'remove': ['osm:n9'],
+          'set': {
+            'osm:n3': {
+              'name': {'uz': 'Yoʻldosh', 'ru': 'Йулдош'},
+            },
+          },
+          'add': [
+            {
+              'id': 'manual:1',
+              'name': {'uz': 'Yangi', 'ru': 'Новая'},
+              'lat': 41.3,
+              'lng': 69.2,
+              'buses': ['51'],
+            },
+          ],
+        },
+      ),
+    );
+    expect(fixed, isNot(contains('osm:n9')));
+    expect(fixed['osm:n3']!['name'], {'uz': 'Yoʻldosh', 'ru': 'Йулдош'});
+    expect(fixed['manual:1']!['buses'], ['51']);
+    expect(
+      () => buildStops(
+        overpass,
+        dataVersion: 4,
+        generatedAt: '',
+        overrides: {
+          'set': {'osm:n404': <String, Object?>{}},
+        },
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  group('helpers', () {
+    test('bus numbers sort by number, then suffix', () {
+      final refs = ['51', '9T', '17T', '2', '17', 'S1']
+        ..sort(compareBusNumbers);
+      expect(refs, ['2', '9T', '17', '17T', '51', 'S1']);
+    });
+
+    test('Cyrillic look-alikes in refs become Latin', () {
+      expect(normalizeBusRef('9Т'), '9T');
+      expect(normalizeBusRef(' 13т '), '13T');
+      expect(normalizeBusRef('51'), '51');
+    });
+
+    test('Uzbek apostrophes: ʻ after o and g, ʼ elsewhere', () {
+      expect(uzApostrophes("G'afur G'ulom"), 'Gʻafur Gʻulom');
+      expect(uzApostrophes('ko’chasi'), 'koʻchasi');
+      expect(uzApostrophes("ma'lumot"), 'maʼlumot');
+      expect(uzApostrophes('Chorsu'), 'Chorsu');
+    });
+  });
+}
