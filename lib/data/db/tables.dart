@@ -106,6 +106,10 @@ class Settings extends Table {
   /// The `dataVersion` of the stops asset last seeded.
   IntColumn get stopsDataVersion => integer().withDefault(const Constant(0))();
 
+  /// Schema v2. The 9 digits after +998, given on Kirish; stays on the
+  /// phone until there is a backend. Null: started without signing up.
+  TextColumn get phone => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

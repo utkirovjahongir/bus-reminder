@@ -37,8 +37,37 @@ abstract final class AppText {
     fontFamily: display,
     fontSize: 34,
     fontWeight: FontWeight.w800,
-    height: 1.1,
+    height: 1.08,
+    letterSpacing: -1,
     color: AppColors.text,
+  );
+
+  /// Onboarding and wizard titles (designs 02, 05–07).
+  static const title = TextStyle(
+    fontFamily: display,
+    fontSize: 26,
+    fontWeight: FontWeight.w800,
+    height: 1.15,
+    letterSpacing: -0.5,
+    color: AppColors.text,
+  );
+
+  /// Card headings: 16 / 600.
+  static const cardTitle = TextStyle(
+    fontFamily: body,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    height: 1.3,
+    color: AppColors.text,
+  );
+
+  /// Card explanations: 14 / 1.4, muted.
+  static const cardBody = TextStyle(
+    fontFamily: body,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.4,
+    color: AppColors.textMuted,
   );
 
   static const screenTitle = TextStyle(

@@ -18,7 +18,7 @@ Settled in this review (don't reopen unless Jahongir does):
 
 - minSdk **26** (yandex_maps_mapkit_lite; sfa-mobile uses 26 too), not 24. targetSdk is Flutter's default.
 - `SCHEDULE_EXACT_ALARM` (user grants it), not `USE_EXACT_ALARM`: Play allows that one only for alarm-clock and calendar apps.
-- No phone field on Kirish and no "Avtobus oʻtganini ulashish" toggle in the MVP: there is no backend behind either. They come back with Firebase.
+- Kirish keeps the phone field (Jahongir, 2026-10-10): "+998" is fixed and always shown, the user types the 9 digits ("90 123 45 67"), a pasted +998 number loses its prefix. No backend, so no SMS code: the number stays on the phone (`settings.phone`, schema v2) and the screen says so. "Roʻyxatdan oʻtmasdan boshlash" stays. The "Avtobus oʻtganini ulashish" toggle waits for Firebase.
 - "Ikkinchi eslatma" is one global setting, as designed; no per-route flag.
 - Dark theme only.
 - Settings live in drift (one store that the notification background isolate can also reach), not shared_preferences.
@@ -81,10 +81,10 @@ Prove delivery before any screen. The lab screen stays and grows into Diagnostik
 
 Match `design/screens/`. Screens marked *new* have no design yet: build them from DESIGN.md tokens and show screenshots before moving on.
 
-- [ ] Shared widgets: primary and secondary buttons, −/+ stepper, chip, switch, bus badge, section label, wizard top bar, banner
-- [ ] 01 Kirish: promise, 3 steps, "Boshlash", uz/ru switch
-- [ ] 02 Ruxsatlar: notifications, exact alarm, location optional; status refreshed on resume; "Keyinroq" allowed
-- [ ] *new* Battery guidance + "Sinov eslatmasi" (test reminder in 1 minute), only on phone makers that need it
+- [~] Shared widgets: primary and secondary buttons, chip, section label, surface card, step bar, status pill, icon tile, text link (done); −/+ stepper, switch, bus badge, wizard top bar, banner (with their screens)
+- [x] 01 Kirish: icons, promise, 3 steps, phone with fixed +998, "Davom etish" / "Roʻyxatdan oʻtmasdan boshlash", uz/ru switch (saved, renames the notification channels). A scrolling list, so nothing is out of reach on small phones
+- [x] 02 Ruxsatlar: notifications and exact alarm, granted pill or highlighted card with its button; refreshed on resume; "Keyinroq" when something is missing. Also opens later (Home banner). Location card arrives with the map
+- [x] *new* Battery guide: per-maker steps (Xiaomi, Samsung, Tecno/Infinix/itel, Huawei/Honor, Oppo/Realme/Vivo), "Sozlamalarni ochish", a one-minute test reminder; shown after Ruxsatlar only when the maker needs it and the app is not exempt
 - [ ] 03 Bosh ekran: hero in every state, route list, FAB, banners, minute tick, "Avtobus oʻtdi" and "Chiqdim" (SPEC §6)
 - [ ] *new* Empty Home (no routes)
 - [ ] 05 Bekat va avtobus: name, offline stop search with direction, bus chips, "Roʻyxatda yoʻq" free text

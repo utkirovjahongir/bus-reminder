@@ -20,7 +20,20 @@ enum AppIcons {
     '<path d="M4 11h16M8 21v-4M16 21v-4"/>'
     '<circle cx="8" cy="14" r="0.6"/><circle cx="16" cy="14" r="0.6"/>',
   ),
-  clock('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>');
+  clock('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'),
+  bell('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>'),
+  alarm(
+    '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M19 3l3 3"/>',
+  ),
+  pin(
+    '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>'
+    '<circle cx="12" cy="10" r="2.5"/>',
+  ),
+  battery(
+    '<rect x="3" y="7" width="16" height="10" rx="2.5"/>'
+    '<path d="M22 11v2M7 10.5v3M11 10.5v3"/>',
+  ),
+  check('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
 
   const AppIcons(this.body);
 

@@ -22,6 +22,10 @@ class AppSettingsController extends Notifier<AppSettings> {
   Future<void> completeOnboarding() =>
       _update(state.copyWith(onboardingDone: true));
 
+  /// The 9 digits after +998, kept on the phone only (no backend yet).
+  Future<void> savePhone(String digits) =>
+      _update(state.copyWith(phone: digits));
+
   Future<void> setSound(bool on) =>
       _update(state.copyWith(sound: on), reconcile: 'ovoz');
 

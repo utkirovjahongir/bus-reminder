@@ -44,6 +44,7 @@ final class SettingsRepository {
           secondReminder: Value(s.secondReminder),
           onboardingDone: Value(s.onboardingDone),
           scheduleMode: Value(s.scheduleMode.name),
+          phone: Value(s.phone),
         ),
       );
 
@@ -75,5 +76,6 @@ final class SettingsRepository {
         ScheduleMode.exactAllowWhileIdle,
     lastReconcileAt: r.lastReconcileAt?.toUtc(),
     lastReconcileReason: r.lastReconcileReason,
+    phone: r.phone,
   );
 }

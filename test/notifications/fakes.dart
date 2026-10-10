@@ -4,9 +4,10 @@ import 'package:vaqtida/notifications/notification_gateway.dart';
 
 /// Records what would reach Android.
 class FakeGateway implements NotificationGateway {
-  FakeGateway({this.exactAllowed = true});
+  FakeGateway({this.exactAllowed = true, this.notificationsAllowed = true});
 
   bool exactAllowed;
+  bool notificationsAllowed;
   final scheduled = <int, (NotificationRequest, ScheduleMode)>{};
   final shown = <NotificationRequest>[];
   final cancelled = <int>[];
@@ -45,13 +46,13 @@ class FakeGateway implements NotificationGateway {
   ];
 
   @override
-  Future<bool> notificationsEnabled() async => true;
+  Future<bool> notificationsEnabled() async => notificationsAllowed;
 
   @override
   Future<bool> canScheduleExact() async => exactAllowed;
 
   @override
-  Future<bool> requestNotifications() async => true;
+  Future<bool> requestNotifications() async => notificationsAllowed = true;
 
   @override
   Future<bool> requestExactAlarms() async => exactAllowed;

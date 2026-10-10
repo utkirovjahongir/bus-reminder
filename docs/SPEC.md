@@ -53,7 +53,7 @@ Per-occurrence changes, key `(routeId, serviceDate)`: `leftAt` (Chiqdim), `busSh
 
 ### Settings (one row)
 
-`language` (`uz` | `ru`; first run: `ru` if the phone is Russian, otherwise `uz`), `defaultBufferMin` 2, `defaultLeadMin` 10, `sound` true, `secondReminder` true (one global switch, as designed; no per-route flag), `onboardingDone`, `scheduleMode` (decided in PLAN Phase 3), `lastReconcileAt`, `lastReconcileReason`.
+`language` (`uz` | `ru`; first run: `ru` if the phone is Russian, otherwise `uz`), `defaultBufferMin` 2, `defaultLeadMin` 10, `sound` true, `secondReminder` true (one global switch, as designed; no per-route flag), `onboardingDone`, `scheduleMode` (decided in PLAN Phase 3), `lastReconcileAt`, `lastReconcileReason`, `phone` (schema v2: the 9 digits after +998 from Kirish, null without signing up; kept on the phone only).
 
 ## 3. Planner
 

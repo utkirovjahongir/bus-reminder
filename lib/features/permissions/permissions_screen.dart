@@ -1,25 +1,203 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../core/di/providers.dart';
+import '../../core/router/app_router.dart';
+import '../../core/system/permissions.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_text.dart';
+import '../../core/widgets/app_icon.dart';
+import '../../core/widgets/icon_tile.dart';
 import '../../core/widgets/primary_button.dart';
-import '../../core/widgets/screen_placeholder.dart';
+import '../../core/widgets/status_pill.dart';
+import '../../core/widgets/step_bar.dart';
+import '../../core/widgets/surface_card.dart';
+import '../../core/widgets/text_link_button.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'permissions_controller.dart';
 
-/// 02 Ruxsatlar. Skeleton: finishing it ends onboarding; the permission
-/// cards land in Phase 5.
-class PermissionsScreen extends ConsumerWidget {
+/// 02 Ruxsatlar (design 02): notifications and exact alarms, each granted
+/// or with its button; refreshed when the user returns from Android's page.
+/// Location comes with the map (docs/PLAN.md, Phase 5).
+class PermissionsScreen extends ConsumerStatefulWidget {
   const PermissionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PermissionsScreen> createState() => _PermissionsScreenState();
+}
+
+class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(permissionsProvider.notifier).refresh(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _start(PermissionsSnapshot? p) async {
+    if (p != null && !p.batteryUnrestricted && p.maker.needsBatteryGuide) {
+      await context.push(AppRoutes.battery);
+      return;
+    }
+    await finishOnboarding(context, ref);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final p = ref.watch(permissionsProvider).value;
+    final controller = ref.read(permissionsProvider.notifier);
+    final missing = p != null && (!p.notifications || !p.exactAlarms);
+
     return Scaffold(
-      body: ScreenPlaceholder(
-        title: l10n.permissionsTitle,
-        footer: PrimaryButton(
-          label: l10n.start,
-          onPressed: ref.read(appSettingsProvider.notifier).completeOnboarding,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 40, 20, 32),
+          children: [
+            const StepBar(done: 2),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.permissionsTitle, style: AppText.title),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.permissionsLead,
+                    style: AppText.bodyMedium.copyWith(
+                      color: AppColors.textMuted,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            _PermissionCard(
+              icon: AppIcons.bell,
+              title: l10n.permNotificationsTitle,
+              body: l10n.permNotificationsBody,
+              granted: p?.notifications,
+              grantedText: l10n.permGranted,
+              action: l10n.permAllow,
+              onAction: controller.requestNotifications,
+            ),
+            const SizedBox(height: 12),
+            _PermissionCard(
+              icon: AppIcons.alarm,
+              title: l10n.permExactTitle,
+              body: l10n.permExactBody,
+              granted: p?.exactAlarms,
+              grantedText: l10n.permGranted,
+              action: l10n.permAllow,
+              onAction: controller.requestExactAlarms,
+            ),
+            const SizedBox(height: 32),
+            PrimaryButton(label: l10n.start, onPressed: () => _start(p)),
+            if (missing) ...[
+              const SizedBox(height: 8),
+              TextLinkButton(
+                label: l10n.later,
+                onPressed: () => finishOnboarding(context, ref),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Granted: a `tile` pill. Not yet: a `signal` border and a full-width
+/// button (design 02). Unknown (still checking): neither.
+class _PermissionCard extends StatelessWidget {
+  const _PermissionCard({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.granted,
+    required this.grantedText,
+    required this.action,
+    required this.onAction,
+  });
+
+  final AppIcons icon;
+  final String title;
+  final String body;
+  final bool? granted;
+  final String grantedText;
+  final String action;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final needed = granted == false;
+    return SurfaceCard(
+      highlighted: needed,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconTile(icon),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppText.cardTitle),
+                    const SizedBox(height: 4),
+                    Text(body, style: AppText.cardBody),
+                  ],
+                ),
+              ),
+              if (granted == true) ...[
+                const SizedBox(width: 8),
+                StatusPill(grantedText),
+              ],
+            ],
+          ),
+          if (needed) ...[
+            const SizedBox(height: 14),
+            _CardButton(label: action, onPressed: onAction),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The 48-high `signal` button inside a card (radius 14, 15 / 700).
+class _CardButton extends StatelessWidget {
+  const _CardButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.signal,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(14),
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            child: Text(label, style: AppText.button.copyWith(fontSize: 15)),
+          ),
         ),
       ),
     );

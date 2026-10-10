@@ -113,5 +113,41 @@
       "leaveTime": { "type": "String" }
     }
   },
-  "@testNextBusConfirmed": { "placeholders": { "time": { "type": "String" } } }
+  "@testNextBusConfirmed": { "placeholders": { "time": { "type": "String" } } },
+
+  "phoneLabel": "Telefon raqam",
+  "phoneHint": "90 123 45 67",
+  "phoneLocalNote": "Raqam faqat telefoningizda saqlanadi.",
+  "continueButton": "Davom etish",
+  "startWithoutSignup": "Roʻyxatdan oʻtmasdan boshlash",
+
+  "permissionsLead": "Ikkita ruxsat kerak: shunda eslatma ilova yopiq boʻlsa ham oʻz vaqtida keladi.",
+  "permNotificationsTitle": "Bildirishnomalar",
+  "permNotificationsBody": "“Chiqish vaqti keldi” xabarini yuborish uchun.",
+  "permExactTitle": "Aniq vaqtli signal",
+  "permExactBody": "Android ilovani fonda toʻxtatmasligi va eslatma kechikmasligi uchun.",
+  "permGranted": "Berildi",
+  "permAllow": "Ruxsat berish",
+  "later": "Keyinroq",
+
+  "batteryTitle": "Telefon eslatmani toʻxtatmasin",
+  "batteryLead": "{maker} telefonlari fondagi ilovalarni oʻchirib qoʻyishi mumkin. Ikki sozlama eslatma oʻz vaqtida kelishini taʼminlaydi.",
+  "@batteryLead": { "placeholders": { "maker": { "type": "String" } } },
+  "batteryXiaomi1": "“Avtomatik ishga tushirish”ni yoqing.",
+  "batteryXiaomi2": "“Batareya tejash” boʻlimida “Cheklovsiz”ni tanlang.",
+  "batterySamsung1": "Batareya boʻlimida “Cheklanmagan”ni tanlang.",
+  "batterySamsung2": "“Uyqu rejimidagi ilovalar” roʻyxatidan Vaqtida ilovasini olib tashlang.",
+  "batteryTranssion1": "Phone Master → “Avtomatik ishga tushirish”da Vaqtida ilovasini yoqing.",
+  "batteryTranssion2": "Batareya boʻlimida Vaqtida uchun cheklovni oʻchiring.",
+  "batteryHuawei1": "Batareya → “Ilovalarni ishga tushirish” → Vaqtida: “Qoʻlda boshqarish”.",
+  "batteryHuawei2": "Ochilgan oynadagi uchala belgini yoqing.",
+  "batteryBbk1": "Batareya boʻlimida Vaqtida uchun “Fonda ishlashga ruxsat”ni yoqing.",
+  "batteryBbk2": "“Avtomatik ishga tushirish”ni yoqing.",
+  "batteryNote": "Menyu nomlari telefonga qarab biroz farq qiladi.",
+  "batteryOpenSettings": "Sozlamalarni ochish",
+  "batteryTest": "Sinab koʻrish",
+  "batteryTestHint": "Bir daqiqada sinov eslatmasi keladi. Ekranni oʻchirib kuting.",
+  "batteryTestScheduled": "Sinov eslatmasi {time} da keladi.",
+  "@batteryTestScheduled": { "placeholders": { "time": { "type": "String" } } },
+  "done": "Tayyor"
 }

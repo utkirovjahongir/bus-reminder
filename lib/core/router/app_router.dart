@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/diagnostics/notification_lab_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/permissions/battery_guide_screen.dart';
 import '../../features/permissions/permissions_screen.dart';
 import '../../features/route_wizard/route_wizard_screen.dart';
 import '../../features/routes/routes_screen.dart';
@@ -15,28 +16,33 @@ import '../di/providers.dart';
 abstract final class AppRoutes {
   static const welcome = '/welcome';
   static const permissions = '/permissions';
+  static const battery = '/battery';
   static const home = '/';
   static const routes = '/routes';
   static const newRoute = '/routes/new';
   static const settings = '/settings';
   static const notificationLab = '/settings/lab';
+
+  /// Reachable before onboarding is done.
+  static const onboarding = {welcome, permissions, battery};
 }
 
 final _rootKey = GlobalKey<NavigatorState>();
 
-/// Onboarding (Kirish → Ruxsatlar) until it is done, then the three tabs.
-/// The route wizard covers the tabs.
+/// Onboarding (Kirish → Ruxsatlar → battery guide) until it is done, then
+/// the three tabs. Ruxsatlar and the battery guide also open later, from a
+/// Home banner; Kirish does not. The route wizard covers the tabs.
 GoRouter buildRouter(Ref ref) {
   final router = GoRouter(
     navigatorKey: _rootKey,
     initialLocation: AppRoutes.home,
     redirect: (context, state) {
       final done = ref.read(appSettingsProvider).onboardingDone;
-      final onboarding =
-          state.matchedLocation == AppRoutes.welcome ||
-          state.matchedLocation == AppRoutes.permissions;
-      if (!done && !onboarding) return AppRoutes.welcome;
-      if (done && onboarding) return AppRoutes.home;
+      final location = state.matchedLocation;
+      if (!done && !AppRoutes.onboarding.contains(location)) {
+        return AppRoutes.welcome;
+      }
+      if (done && location == AppRoutes.welcome) return AppRoutes.home;
       return null;
     },
     routes: [
@@ -47,6 +53,10 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.permissions,
         builder: (_, _) => const PermissionsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.battery,
+        builder: (_, _) => const BatteryGuideScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(shell: shell),

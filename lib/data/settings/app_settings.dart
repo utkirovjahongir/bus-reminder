@@ -17,6 +17,7 @@ class AppSettings {
     this.scheduleMode = ScheduleMode.exactAllowWhileIdle,
     this.lastReconcileAt,
     this.lastReconcileReason,
+    this.phone,
   });
 
   final AppLanguage language;
@@ -35,6 +36,9 @@ class AppSettings {
   final DateTime? lastReconcileAt;
   final String? lastReconcileReason;
 
+  /// The 9 digits after +998 (Kirish), or null without signing up.
+  final String? phone;
+
   AppSettings copyWith({
     AppLanguage? language,
     int? defaultBufferMin,
@@ -43,6 +47,7 @@ class AppSettings {
     bool? secondReminder,
     bool? onboardingDone,
     ScheduleMode? scheduleMode,
+    String? phone,
   }) => AppSettings(
     language: language ?? this.language,
     defaultBufferMin: (defaultBufferMin ?? this.defaultBufferMin).clamp(
@@ -57,6 +62,7 @@ class AppSettings {
     secondReminder: secondReminder ?? this.secondReminder,
     onboardingDone: onboardingDone ?? this.onboardingDone,
     scheduleMode: scheduleMode ?? this.scheduleMode,
+    phone: phone ?? this.phone,
     lastReconcileAt: lastReconcileAt,
     lastReconcileReason: lastReconcileReason,
   );

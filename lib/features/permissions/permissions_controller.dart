@@ -1,0 +1,48 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/di/providers.dart';
+import '../../core/router/app_router.dart';
+import '../../core/system/permissions.dart';
+
+/// The permissions that decide whether reminders arrive, for Ruxsatlar, the
+/// battery guide and Home's banners. Screens refresh it on resume.
+class PermissionsController extends AsyncNotifier<PermissionsSnapshot> {
+  @override
+  Future<PermissionsSnapshot> build() =>
+      ref.read(permissionServiceProvider).check();
+
+  Future<void> refresh() async {
+    state = AsyncData(await ref.read(permissionServiceProvider).check());
+  }
+
+  /// Android 13+ shows its dialog; older phones already allow it.
+  Future<void> requestNotifications() async {
+    await ref.read(notificationGatewayProvider).requestNotifications();
+    await refresh();
+  }
+
+  /// Opens the system page; the screen refreshes when the user comes back.
+  Future<void> requestExactAlarms() =>
+      ref.read(notificationGatewayProvider).requestExactAlarms();
+
+  Future<void> openAppSettings() =>
+      ref.read(systemInfoProvider).openAppSettingsPage();
+}
+
+final permissionsProvider =
+    AsyncNotifierProvider<PermissionsController, PermissionsSnapshot>(
+      PermissionsController.new,
+    );
+
+/// Ends onboarding, or closes the screen when it was opened later (from a
+/// Home banner or Settings).
+Future<void> finishOnboarding(BuildContext context, WidgetRef ref) async {
+  if (ref.read(appSettingsProvider).onboardingDone) {
+    if (context.canPop()) context.pop();
+    return;
+  }
+  await ref.read(appSettingsProvider.notifier).completeOnboarding();
+  if (context.mounted) context.go(AppRoutes.home);
+}
