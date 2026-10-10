@@ -17,9 +17,19 @@ class PermissionsController extends AsyncNotifier<PermissionsSnapshot> {
     state = AsyncData(await ref.read(permissionServiceProvider).check());
   }
 
-  /// Android 13+ shows its dialog; older phones already allow it.
+  /// The first time, Android's dialog. Once a request has left notifications
+  /// off, the app's notification settings: Android asks at most twice, and
+  /// never before Android 13 or after the switch was turned off in settings
+  /// (docs/SPEC.md §6).
   Future<void> requestNotifications() async {
-    await ref.read(notificationGatewayProvider).requestNotifications();
+    if (ref.read(notificationsAskedProvider)) {
+      await ref.read(systemInfoProvider).openNotificationSettings();
+      return; // the screens refresh on resume
+    }
+    final granted = await ref
+        .read(notificationGatewayProvider)
+        .requestNotifications();
+    if (!granted) ref.read(notificationsAskedProvider.notifier).asked();
     await refresh();
   }
 
@@ -35,6 +45,19 @@ final permissionsProvider =
     AsyncNotifierProvider<PermissionsController, PermissionsSnapshot>(
       PermissionsController.new,
     );
+
+/// Whether a notification request in this run of the app ended without the
+/// permission; from then on the button opens settings.
+class NotificationsAsked extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void asked() => state = true;
+}
+
+final notificationsAskedProvider = NotifierProvider<NotificationsAsked, bool>(
+  NotificationsAsked.new,
+);
 
 /// Ends onboarding, or closes the screen when it was opened later (from a
 /// Home banner or Settings).

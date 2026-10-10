@@ -239,6 +239,37 @@ void main() {
         expect(a.buses, ['51', '67']);
       },
     );
+
+    test('stops with known buses come first', () async {
+      final repo = t.services.stops;
+      await repo.seedIfNewer(
+        const StopsAsset(
+          dataVersion: 1,
+          stops: [
+            Stop(
+              id: 'quiet',
+              nameUz: 'Atlas',
+              nameRu: 'Атлас',
+              lat: 41.3,
+              lng: 69.2,
+              buses: [],
+            ),
+            Stop(
+              id: 'busy',
+              nameUz: 'Atlas bozori',
+              nameRu: 'Атлас базар',
+              lat: 41.3,
+              lng: 69.2,
+              buses: ['8'],
+            ),
+          ],
+        ),
+      );
+      expect([for (final s in await repo.search('atlas')) s.id], [
+        'busy',
+        'quiet',
+      ]);
+    });
   });
 
   test('data survives closing and reopening the database file', () async {

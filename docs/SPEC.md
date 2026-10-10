@@ -164,6 +164,7 @@ After `busAt` the hero moves to the next occurrence. Skipped occurrences are nev
 - Ticks on each minute boundary and on resume; countdown digits use tabular figures so they don't jump.
 - Header: date in the app language ("Juma, 9-oktabr") and a greeting by time of day (05–11 Xayrli tong, 11–17 Xayrli kun, 17–23 Xayrli kech, else Xayrli tun). No avatar in the MVP: there is no account.
 - Banners, one at a time, in priority order: notifications off → exact alarms off → battery hint (dismissable).
+- **Notifications off, asking again:** the first tap asks Android. If notifications are still off afterwards, every later tap (Ruxsatlar card, Home banner) opens the app's notification settings instead, and the Ruxsatlar card says why. Android shows its dialog at most twice and never before Android 13 or once notifications are switched off in settings, so a second request would do nothing (found on the emulator, 2026-10-11).
 - No active routes: empty state with "Yoʻnalish qoʻshish".
 
 ## 7. Stops data
@@ -194,6 +195,17 @@ After `busAt` the hero moves to the next occurrence. Skipped occurrences are nev
 - Search normalisation: lowercase; `'` `’` `` ` `` `ʻ` `ʼ` folded into one form; Cyrillic transliterated to Latin, so "новза" and "novza" both find Novza; prefix match on any word.
 - Free-text fallback ("Roʻyxatda yoʻq"): `stopId` null, `stopName` and `busNumber` as typed.
 - Built by `tool/stops/import_osm.dart` from OSM bus routes: a stop position followed by its platform counts as the platform (where people stand); a route that lists only the stop position joins the platform another route paired with it; unnamed stops are dropped; `towards` is the most common `to` of the routes calling there (ties: first by name); bus refs are upper-case Latin ("9Т" → "9T"); Uzbek names get ʻ after o/g and ʼ elsewhere. `tool/stops/overrides.json` (`remove`, `set`, `add`) is applied last.
+
+### Map (step 05)
+
+- **When:** only in a build with `YANDEX_MAPKIT_API_KEY` (`--dart-define-from-file=secrets.json`, git-ignored) and with stops bundled. Without the key (tests, a build without secrets) step 05 is search only, as before; free-text mode hides the map too.
+- **What:** `yandex_maps_mapkit_lite`, display only: no routing, no Yandex search or geocoder. The markers are our stops (OSM), not Yandex's. MapKit starts lazily the first time the map is shown, with the app language as locale; `onStart`/`onStop` follow the map's visibility and the app lifecycle. Night mode, to sit on the dark screen.
+- **Layout (design 05):** a 250 dp card, radius 24, under the name field. The search field overlaps its bottom edge by 26 dp. Yandex logo bottom-left above that overlap (it must stay visible); "© OpenStreetMap" top-right; locate button bottom-right.
+- **Camera:** the chosen stop at zoom 16; else the user's position when location is already allowed; else Tashkent centre (41.3111, 69.2797) at zoom 12.
+- **Stops:** shown from zoom 14: those inside the visible region, nearest the centre first, at most 150, refreshed when the camera stops. Below zoom 14 the map says "Bekatlarni koʻrish uchun yaqinlashtiring". Marker: a 26 dp ring (`tile` on `surface`); the chosen stop: a 30 dp `signal` dot with a 4 dp asphalt ring and its name in a `signal` pill above it.
+- **Tap a marker** = pick that stop, exactly like a search result (name and direction in the app language, its buses). Both sides of a road are markers; the chosen card shows `towards`.
+- **Location (optional):** the locate button asks for "while using the app" location the first time. Granted: the map shows the user's dot and moves there (zoom 16). Denied or no fix in 10 s: a one-line note, nothing else changes. The position is never stored. Ruxsatlar shows the same permission as an optional card.
+- **Gestures:** the map takes drags inside the scrolling step.
 
 ### OpenStreetMap attribution
 

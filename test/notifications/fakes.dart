@@ -51,8 +51,16 @@ class FakeGateway implements NotificationGateway {
   @override
   Future<bool> canScheduleExact() async => exactAllowed;
 
+  /// What the user answers Android's dialog; false = "Don't allow".
+  bool grantOnRequest = true;
+  int notificationRequests = 0;
+
   @override
-  Future<bool> requestNotifications() async => notificationsAllowed = true;
+  Future<bool> requestNotifications() async {
+    notificationRequests++;
+    if (grantOnRequest) notificationsAllowed = true;
+    return notificationsAllowed;
+  }
 
   @override
   Future<bool> requestExactAlarms() async => exactAllowed;

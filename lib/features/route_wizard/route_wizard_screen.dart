@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/di/providers.dart';
 import '../../core/l10n/app_language.dart';
+import '../../core/text/stop_phrase.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/time/date_text.dart';
@@ -264,7 +265,10 @@ class _StopStepState extends ConsumerState<_StopStep> {
       ),
     ),
     const SizedBox(height: 18),
-    Text(l10n.busesAtStop(d.stopName), style: AppText.label),
+    Text(
+      l10n.busesAtStop(stopForPhrase(l10n, d.stopName)),
+      style: AppText.label,
+    ),
     const SizedBox(height: 10),
     Wrap(
       spacing: 8,
@@ -453,7 +457,7 @@ class _WalkStep extends ConsumerWidget {
           child: Column(
             children: [
               Text(
-                l10n.walkQuestion(d.stopName.trim()),
+                l10n.walkQuestion(stopForPhrase(l10n, d.stopName)),
                 textAlign: TextAlign.center,
                 style: AppText.bodyMedium.copyWith(color: AppColors.textMuted),
               ),
@@ -725,17 +729,26 @@ class _TimeStep extends ConsumerWidget {
                           style: AppText.cardBody.copyWith(fontSize: 13),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          d.busTime == null
-                              ? '--:--'
-                              : clockFromMinutes(d.busTime!),
-                          style: AppText.timeBig.copyWith(
-                            letterSpacing: -1.5,
-                            color: d.busTime == null
-                                ? AppColors.textMuted
-                                : AppColors.text,
+                        // No time yet: ghost digits. "--:--" looked broken
+                        // in Unbounded, whose dashes and colon sit at
+                        // different heights.
+                        if (d.busTime case final time?)
+                          Text(
+                            clockFromMinutes(time),
+                            style: AppText.timeBig.copyWith(
+                              letterSpacing: -1.5,
+                            ),
+                          )
+                        else
+                          ExcludeSemantics(
+                            child: Text(
+                              '00:00',
+                              style: AppText.timeBig.copyWith(
+                                letterSpacing: -1.5,
+                                color: AppColors.border,
+                              ),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),

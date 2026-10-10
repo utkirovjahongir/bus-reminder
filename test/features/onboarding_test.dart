@@ -108,6 +108,22 @@ void main() {
       expect(find.text('Hali yoʻnalish yoʻq'), findsOneWidget);
     });
 
+    appTest('notifications refused: the next tap opens settings, not Android', (
+      tester,
+    ) async {
+      final t = await start(tester, notifications: false);
+      t.gateway.grantOnRequest = false;
+      await tapText(tester, 'Roʻyxatdan oʻtmasdan boshlash');
+
+      await tapText(tester, 'Ruxsat berish');
+      expect(t.gateway.notificationRequests, 1);
+      expect(find.textContaining('Android ruxsat oynasini'), findsOneWidget);
+
+      await tapText(tester, 'Sozlamalarda yoqish');
+      expect(t.system.notificationSettingsOpened, 1);
+      expect(t.gateway.notificationRequests, 1); // not asked a dead second time
+    });
+
     appTest('a Xiaomi with battery limits gets the guide and a test', (
       tester,
     ) async {

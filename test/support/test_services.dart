@@ -36,6 +36,11 @@ class FakeSystemInfo implements SystemInfo {
     settingsOpened++;
     return true;
   }
+
+  int notificationSettingsOpened = 0;
+
+  @override
+  Future<void> openNotificationSettings() async => notificationSettingsOpened++;
 }
 
 /// The real object graph on an in-memory database, a fake Android and a

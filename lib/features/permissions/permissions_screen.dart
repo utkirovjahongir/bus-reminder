@@ -56,6 +56,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
     final l10n = AppLocalizations.of(context);
     final p = ref.watch(permissionsProvider).value;
     final controller = ref.read(permissionsProvider.notifier);
+    final askedBefore = ref.watch(notificationsAskedProvider);
     final missing = p != null && (!p.notifications || !p.exactAlarms);
 
     return Scaffold(
@@ -89,7 +90,8 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
               body: l10n.permNotificationsBody,
               granted: p?.notifications,
               grantedText: l10n.permGranted,
-              action: l10n.permAllow,
+              action: askedBefore ? l10n.permOpenSettings : l10n.permAllow,
+              note: askedBefore ? l10n.permNotificationsBlocked : null,
               onAction: controller.requestNotifications,
             ),
             const SizedBox(height: 12),
@@ -129,6 +131,7 @@ class _PermissionCard extends StatelessWidget {
     required this.grantedText,
     required this.action,
     required this.onAction,
+    this.note,
   });
 
   final AppIcons icon;
@@ -138,6 +141,9 @@ class _PermissionCard extends StatelessWidget {
   final String grantedText;
   final String action;
   final VoidCallback onAction;
+
+  /// Why the button now does something else (shown while [granted] is false).
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +175,13 @@ class _PermissionCard extends StatelessWidget {
             ],
           ),
           if (needed) ...[
+            if (note case final note?) ...[
+              const SizedBox(height: 12),
+              Text(
+                note,
+                style: AppText.cardBody.copyWith(color: AppColors.text),
+              ),
+            ],
             const SizedBox(height: 14),
             _CardButton(label: action, onPressed: onAction),
           ],

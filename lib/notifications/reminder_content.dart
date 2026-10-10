@@ -1,3 +1,4 @@
+import '../core/text/stop_phrase.dart';
 import '../core/time/date_text.dart';
 import '../domain/model/occurrence.dart';
 import '../domain/planner/notification_ids.dart';
@@ -16,7 +17,7 @@ import 'notification_gateway.dart';
       title: l10n.notifRemindTitle(route.leadMin),
       body: l10n.notifRemindBody(
         route.busNumber,
-        route.stopName,
+        stopForPhrase(l10n, route.stopName),
         clockTime(trip.busAt),
         route.walkMin,
       ),

@@ -4,6 +4,8 @@
 /// tests feed it small hand-made answers.
 library;
 
+import 'dart:math' as math;
+
 /// Roles a route member has when it is where the bus stops.
 const _stopRoles = {'stop', 'stop_entry_only', 'stop_exit_only'};
 const _platformRoles = {
@@ -80,7 +82,7 @@ Json buildStops(
     final tags = route['tags'] as Map<String, String>;
     final ref = normalizeBusRef(tags['ref']!);
     final toUzRaw = tags['to:uz'] ?? tags['to'];
-    final toUz = toUzRaw == null ? null : uzApostrophes(toUzRaw);
+    final toUz = toUzRaw == null ? null : uzLatin(toUzRaw);
     final vote = toUz == null ? null : (toUz, tags['to:ru']);
     final members = ((route['members'] as List?) ?? const []).cast<Json>();
     for (var i = 0; i < members.length; i++) {
@@ -135,7 +137,7 @@ Json buildStops(
     final towards = _mostCommon(place.towards);
     stops['osm:$key'] = {
       'id': 'osm:$key',
-      'name': {'uz': uzApostrophes(uz.trim()), 'ru': ru.trim()},
+      'name': {'uz': uzLatin(uz.trim()), 'ru': ru.trim()},
       'towards': ?towards,
       'lat': _round(e.lat!),
       'lng': _round(e.lng!),
@@ -143,6 +145,7 @@ Json buildStops(
     };
   }
 
+  _dropDoubles(stops);
   _applyOverrides(stops, overrides);
   final sorted = stops.keys.toList()..sort();
   return {
@@ -179,6 +182,44 @@ Json? _mostCommon(List<(String, String?)> votes) {
         : a,
   );
   return {'uz': best.key, 'ru': ruFor[best.key] ?? best.key};
+}
+
+/// How close a busless stop must be to a served one of the same name to be
+/// the same stop mapped twice.
+const doubleRadiusMetres = 250.0;
+
+/// A `bus_stop` node no route uses, next to a served stop with the same
+/// name, is that stop mapped twice (search showed it as a row with no
+/// direction and no buses). Keep the served one.
+void _dropDoubles(Map<String, Json> stops) {
+  final served = [
+    for (final s in stops.values)
+      if ((s['buses']! as List).isNotEmpty) s,
+  ];
+  stops.removeWhere(
+    (_, s) =>
+        (s['buses']! as List).isEmpty &&
+        served.any(
+          (o) =>
+              _uzName(o) == _uzName(s) &&
+              _metres(o, s) <= doubleRadiusMetres,
+        ),
+  );
+}
+
+String _uzName(Json stop) => ((stop['name']! as Map)['uz']! as String)
+    .toLowerCase();
+
+/// Flat-earth distance: exact enough across a few hundred metres.
+double _metres(Json a, Json b) {
+  const metresPerDegree = 111320.0;
+  final lat = (a['lat']! as num).toDouble();
+  final dLat = (lat - (b['lat']! as num).toDouble()) * metresPerDegree;
+  final dLng =
+      ((a['lng']! as num).toDouble() - (b['lng']! as num).toDouble()) *
+      metresPerDegree *
+      math.cos(lat * math.pi / 180);
+  return math.sqrt(dLat * dLat + dLng * dLng);
 }
 
 /// About 1 m: plenty for a stop, and a smaller file.
@@ -225,6 +266,43 @@ const _lookalikes = {
 /// "9т" / "9Т" → "9T": one spelling per bus, in Latin capitals.
 String normalizeBusRef(String ref) =>
     ref.trim().toUpperCase().split('').map((c) => _lookalikes[c] ?? c).join();
+
+/// An Uzbek Latin name as the app shows it: [uzApostrophes], Cyrillic
+/// look-alikes inside a Latin name ("Sergeli-6А" → "6A"), and words mappers
+/// often type without ʻ ("kochasi" → "koʻchasi").
+String uzLatin(String text) => _uzWords(_latinLookalikes(uzApostrophes(text)));
+
+/// Lower-case look-alikes; [_lookalikes] has the capitals.
+const _lowerLookalikes = {
+  'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', //
+};
+
+/// Only when Latin letters outnumber Cyrillic ones: a Russian name with a
+/// Latin brand in it ("Поворот на Food City") stays as it is.
+String _latinLookalikes(String text) {
+  final latin = RegExp('[A-Za-z]').allMatches(text).length;
+  final cyrillic = RegExp('[Ѐ-ӿ]').allMatches(text).length;
+  if (cyrillic == 0 || latin <= cyrillic) return text;
+  return text
+      .split('')
+      .map((c) => _lookalikes[c] ?? _lowerLookalikes[c] ?? c)
+      .join();
+}
+
+/// Whole words, first letter's case kept.
+const _uzSpelling = {'kochasi': 'koʻchasi'};
+
+String _uzWords(String text) => text.replaceAllMapped(
+  RegExp(r'[A-Za-zʻʼ]+'),
+  (m) {
+    final word = m[0]!;
+    final fixed = _uzSpelling[word.toLowerCase()];
+    if (fixed == null) return word;
+    return word[0] == word[0].toUpperCase()
+        ? fixed[0].toUpperCase() + fixed.substring(1)
+        : fixed;
+  },
+);
 
 /// Uzbek Latin apostrophes as CLAUDE.md wants them: ʻ (U+02BB) after o and
 /// g, ʼ (U+02BC) for the tutuq belgisi; mappers type ' ’ ‘ or `.

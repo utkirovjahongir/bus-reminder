@@ -38,7 +38,8 @@ final class StopRepository {
   }
 
   /// Stops where every typed word starts a word of the name, in either
-  /// language or script. Empty query, empty result.
+  /// language or script; stops with known buses first. Empty query, empty
+  /// result.
   Future<List<Stop>> search(String query, {int limit = 30}) async {
     final words = StopSearch.words(query);
     if (words.isEmpty) return const [];
@@ -50,7 +51,10 @@ final class StopRepository {
         }
         return all;
       })
-      ..orderBy([(s) => OrderingTerm.asc(s.nameUz)])
+      ..orderBy([
+        (s) => OrderingTerm.asc(s.buses.equals('')),
+        (s) => OrderingTerm.asc(s.nameUz),
+      ])
       ..limit(limit);
     return [for (final r in await select.get()) _toDomain(r)];
   }

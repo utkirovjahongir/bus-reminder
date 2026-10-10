@@ -62,7 +62,8 @@ Prove delivery before any screen. The lab screen stays and grows into Diagnostik
 - [x] Notification lab (Settings → Bildirishnoma sinovi): permissions, phone, test trip in 1–120 min in any of the three modes, pending list, event log, "Hisobotni ulashish" for Telegram. Test trips use ids 100–899 and their own payload
 - [x] Background handler (`onBackgroundNotificationResponse`): Chiqdim drops "Hozir chiqing", Keyingi avtobus moves the trip 15 min; both post a confirmation, so the result shows with the app closed. Event log shared through a file
 - [x] `docs/TEST-CHECKLIST.md` (Uzbek): 10 tests, results table, battery settings per maker
-- [ ] Run the checklist on a Xiaomi/Redmi/POCO, a Samsung and a Tecno/Infinix (waiting for the phones)
+- [x] Emulator run (Android 17, 2026-10-11): exact alarms set with `window=0`; a reminder arrives on the minute with the app killed; Chiqdim and Keyingi avtobus work from the notification; alarms survive an app update and a reboot without opening the app; times stay Tashkent when the phone is in another time zone
+- [ ] Run the checklist on a Xiaomi/Redmi/POCO, a Samsung and a Tecno/Infinix (waiting for the phones): battery killers exist only on real phones
 - [ ] Decide the schedule mode and whether a WorkManager daily top-up is needed; write the result in the journal
 - **Done when:** on all three phones a reminder set 2 hours ahead arrives within a minute, with the app swiped away and after a reboot.
 
@@ -146,3 +147,4 @@ Everything a pilot needs is written down in `docs/RELEASE.md` (Uzbek); the open 
 - 2026-10-10: Phase 5 done except the map (waits for the Yandex key): every designed screen plus the empty Home, Yoʻnalishlar, archive, About and Diagnostika, in uz and ru. Kirish keeps the phone field with a fixed +998, stored on the phone only.
 - 2026-10-10: Phase 6 import done (217 tests): 1977 stops from OpenStreetMap. Field checks wait for the pilot users' routes.
 - 2026-10-10: Phase 7 groundwork: icon, splash, key.properties signing, `docs/RELEASE.md`, `docs/PRIVACY.md`. Found while writing the privacy note that Android backup would restore the plugin's list of scheduled reminders onto a new phone, where reconcile would trust it and schedule nothing; that file is now excluded. What remains is on Jahongir's side: phone tests, keystore, Yandex key, pilot group.
+- 2026-10-11: whole app checked on an Android 17 emulator. Fixed: the notification button was dead once Android stopped showing its dialog (denied twice, or Android 12 and older): it now opens the app's notification settings and says why; "bekati bekati" in names that already end in "bekati" (Home, wizard, reminder text); a garbled `--:--` before the bus time is picked; search rows with no buses and no direction (70 OSM stops mapped twice, dropped at import; stops with buses sort first); "kochasi" and Cyrillic letters in Latin names (stops dataVersion 2, 1907 stops).

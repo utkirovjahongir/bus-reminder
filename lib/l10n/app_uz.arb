@@ -128,6 +128,9 @@
   "permExactBody": "Android ilovani fonda toʻxtatmasligi va eslatma kechikmasligi uchun.",
   "permGranted": "Berildi",
   "permAllow": "Ruxsat berish",
+  "permOpenSettings": "Sozlamalarda yoqish",
+  "permNotificationsBlocked": "Android ruxsat oynasini boshqa koʻrsatmaydi. Sozlamalarda “Bildirishnomalar”ni yoqing.",
+  "@permNotificationsBlocked": { "description": "Shown on the Ruxsatlar card once a request left notifications off; the button then opens the app notification settings." },
   "later": "Keyinroq",
 
   "batteryTitle": "Telefon eslatmani toʻxtatmasin",

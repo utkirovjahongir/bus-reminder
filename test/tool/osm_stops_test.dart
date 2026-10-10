@@ -155,7 +155,42 @@ void main() {
     );
   });
 
+  test('a busless stop beside a served one of the same name is dropped', () {
+    Map<String, Object?> at(int id, double lat, double lng, String name) => {
+      'type': 'node',
+      'id': id,
+      'lat': lat,
+      'lon': lng,
+      'tags': {'highway': 'bus_stop', 'name': name},
+    };
+    final result = byId(
+      buildStops(
+        {
+          'elements': [
+            at(1, 41.30000, 69.20000, 'Novza'),
+            at(2, 41.30100, 69.20100, 'Novza'), // ~140 m away, no route
+            at(3, 41.31000, 69.20000, 'Novza'), // ~1.1 km away
+            at(4, 41.30010, 69.20010, 'Chilonzor'), // close, other name
+            route('51', [('node', 1, 'platform')]),
+          ],
+        },
+        dataVersion: 1,
+        generatedAt: '',
+      ),
+    );
+    expect(result.keys, unorderedEquals(['osm:n1', 'osm:n3', 'osm:n4']));
+  });
+
   group('helpers', () {
+    test('Uzbek Latin names: look-alikes and missing ʻ fixed', () {
+      expect(uzLatin('Sergeli-6А dahasi'), 'Sergeli-6A dahasi');
+      expect(uzLatin('Gulobod kochasi'), 'Gulobod koʻchasi');
+      expect(uzLatin("Kochasi o'rtasi"), 'Koʻchasi oʻrtasi');
+      // Russian with a Latin brand stays Russian.
+      expect(uzLatin('Поворот на Food City'), 'Поворот на Food City');
+      expect(uzLatin('Новза'), 'Новза');
+    });
+
     test('bus numbers sort by number, then suffix', () {
       final refs = ['51', '9T', '17T', '2', '17', 'S1']
         ..sort(compareBusNumbers);

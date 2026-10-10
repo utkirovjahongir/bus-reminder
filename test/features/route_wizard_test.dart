@@ -80,7 +80,7 @@ void main() {
     await tapText(tester, 'Keyingi');
 
     expect(find.text('Vaqt va takrorlash'), findsOneWidget);
-    expect(find.text('--:--'), findsOneWidget);
+    expect(find.text('00:00'), findsOneWidget); // ghost digits: no time yet
     expect(enabled(tester, 'Saqlash'), isFalse);
     await tapText(tester, 'Vaqtni tanlash');
     await tapText(tester, 'Tayyor'); // the picker opens on 08:00

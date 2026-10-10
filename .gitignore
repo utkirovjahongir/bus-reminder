@@ -39,3 +39,7 @@ key.properties
 *.log
 *.swp
 .DS_Store
+
+# Build-time secrets: flutter run/build --dart-define-from-file=secrets.json
+# (secrets.example.json shows the shape). Never commit the real one.
+/secrets.json

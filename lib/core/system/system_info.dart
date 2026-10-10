@@ -1,4 +1,5 @@
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -26,4 +27,16 @@ class SystemInfo {
 
   /// The app's system settings page (battery, autostart, notifications).
   Future<bool> openAppSettingsPage() => openAppSettings();
+
+  static const _channel = MethodChannel('uz.twivdev.vaqtida/system');
+
+  /// The app's notification page (MainActivity.kt), or the app page when a
+  /// phone has none.
+  Future<void> openNotificationSettings() async {
+    try {
+      await _channel.invokeMethod<void>('openNotificationSettings');
+    } on PlatformException {
+      await openAppSettings();
+    }
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/app_language.dart';
+import '../../core/text/stop_phrase.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/time/date_text.dart';
@@ -150,7 +151,7 @@ class HeroCard extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      l10n.stopLabel(route.stopName),
+                      l10n.stopLabel(stopForPhrase(l10n, route.stopName)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.bodyStrong.copyWith(
