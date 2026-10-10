@@ -12,7 +12,7 @@ Read first: `docs/MVP-REJA.md` (product plan, Uzbek), `docs/DESIGN.md` (look and
 
 ## Status
 
-Phases 1, 2, 4 and 5 (all screens but the map) are built; Phase 3 code is in. Package `uz.twivdev.vaqtida`, Dart package `vaqtida`. Layers: `lib/domain/` (pure Dart), `lib/data/` (drift, repositories), `lib/notifications/` (gateway, reconcile, trip actions), `lib/core/di/app_services.dart` (object graph), `lib/features/` (screens). Widget tests that pump the app use `appTest` (test/support/test_services.dart). Open: the Phase 3 phone tests (`docs/TEST-CHECKLIST.md`), the map (needs a Yandex MapKit key), Phase 6 stops, Phase 7 release.
+Phases 1, 2, 4 and 5 (all screens but the map) are built; Phase 3 code is in. Package `uz.twivdev.vaqtida`, Dart package `vaqtida`. Layers: `lib/domain/` (pure Dart), `lib/data/` (drift, repositories), `lib/notifications/` (gateway, reconcile, trip actions), `lib/core/di/app_services.dart` (object graph), `lib/features/` (screens). Widget tests that pump the app use `appTest` (test/support/test_services.dart). Stops are imported from OpenStreetMap (Phase 6); release and pilot steps are in `docs/RELEASE.md`, the privacy note in `docs/PRIVACY.md`. Open, all on Jahongir's side: the Phase 3 phone tests (`docs/TEST-CHECKLIST.md`), the map (needs a Yandex MapKit key), the release keystore, pilot users and their stops.
 
 ## Toolchain (same machine as sfa-mobile)
 
@@ -26,11 +26,11 @@ dart run drift_dev make-migrations  # after any schema change, with a schemaVers
 flutter analyze        # must stay clean
 flutter test
 flutter run --dart-define=YANDEX_MAPKIT_API_KEY=<key>
-flutter build apk --release --split-per-abi
+flutter build apk --release --target-platform android-arm,android-arm64   # one APK for every pilot phone (docs/RELEASE.md)
 ```
 
 - Bash tool quirks on this machine: a command longer than about 8 KB is silently cut off, and `\\` collapses even inside quoted heredocs. Write large Dart or ARB files, and anything containing a backslash, with the Write tool.
-- What goes on a phone: a release APK, never `app-debug.apk` or an emulator build.
+- What goes on a phone: a release APK, never `app-debug.apk` or an emulator build. Signed with the key from `android/key.properties` (git-ignored); without it the build warns and uses the debug key. Never split APKs for the pilot: their versionCodes would block later updates.
 - `YANDEX_MAPKIT_API_KEY` is the only secret. Use a **separate key** from the SFA one.
 - Stops in `assets/stops_tashkent.json` are built by `dart run tool/stops/import_osm.dart --version N` from OpenStreetMap only (bump N on every change; hand fixes in `tool/stops/overrides.json`).
 - Fonts in `assets/fonts/` are built by `tool/fonts/make_fonts.py` (needs `pip install fonttools`). Don't replace them with files straight from Google Fonts: Golos Text has no ʻ glyph, and the script adds it.

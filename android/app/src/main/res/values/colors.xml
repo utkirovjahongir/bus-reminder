@@ -2,4 +2,6 @@
 <resources>
     <!-- docs/DESIGN.md `bg`: the window behind Flutter, so no white flash. -->
     <color name="asphalt">#FF111311</color>
+    <!-- docs/DESIGN.md `signal`: the icon's background. -->
+    <color name="signal">#FFFFD23F</color>
 </resources>

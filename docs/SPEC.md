@@ -142,6 +142,7 @@ Idempotent and safe to run twice at once (the background isolate may race the UI
 - The payload's hash covers time, text, buttons, channel and the **effective** schedule mode (the setting, downgraded to inexact without the permission). So granting the exact-alarm permission, a language change or the Sound switch all reschedule; nothing else does.
 - A resume reconciles when the last run is over a minute old **or** the exact-alarm permission changed since it.
 - Every run and every failed item go to the event log Diagnostika shows.
+- `pending` is the plugin's own list (its `scheduled_notifications` shared preferences), not what Android's AlarmManager holds. Android backup and phone-to-phone transfer must therefore leave that file out (`res/xml/data_extraction_rules.xml`, `backup_rules.xml`): restored on a new phone, it would list alarms that phone never set, step 4 would skip them, and nothing would ring. Routes, settings and taps do move with the backup; on the new phone the first run schedules everything.
 
 ## 6. Home
 

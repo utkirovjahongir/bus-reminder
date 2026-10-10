@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. Routes and settings move to a new phone with the user's
+     backup; flutter_local_notifications' list of scheduled reminders does not.
+     Restored, it would claim alarms the new phone never set, reconcile would
+     trust it, and nothing would ring (docs/SPEC.md §5). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="scheduled_notifications.xml"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="scheduled_notifications.xml"/>
+    </device-transfer>
+</data-extraction-rules>

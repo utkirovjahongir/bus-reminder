@@ -12,10 +12,8 @@
 
 ## Tayyorgarlik
 
-1. APK ni telefonga oʻtkazing (Telegram orqali yoki kabel bilan):
-   - koʻp telefonlarga `app-arm64-v8a-release.apk` mos keladi;
-   - “Ilova oʻrnatilmadi” desa, `app-armeabi-v7a-release.apk` ni oʻrnating (eski yoki 32-bitli telefonlar).
-2. Ilovani oching: **Boshlash → Boshlash → Sozlamalar → Bildirishnoma sinovi**.
+1. `app-release.apk` ni telefonga oʻtkazing (Telegram orqali yoki kabel bilan). Bitta fayl hamma ARM telefonlarga, 32-bitlilarga ham mos; yigʻish buyrugʻi `docs/RELEASE.md` 3-boʻlimida.
+2. Ilovani oching va birinchi ekranlardan oʻting: **Roʻyxatdan oʻtmasdan boshlash**, ruxsatlar ekranida **Keyinroq** (ruxsatlar 3-qadamda beriladi). Keyin **Sozlamalar → Ilova haqida → Diagnostika** (sarlavhasi “Bildirishnoma sinovi”).
 3. **Ruxsatlar** boʻlimi:
    - *Bildirishnomalar* “Bor” boʻlsin. “Yoʻq” boʻlsa, “Ruxsat berish”ni bosing.
    - *Aniq vaqtli signal* “Bor” boʻlsin. “Ruxsat berish” tizim sahifasini ochadi: u yerda Vaqtida’ni yoqing va orqaga qayting.
@@ -51,7 +49,7 @@ adb shell dumpsys deviceidle force-idle
 
 ## Eslatma kechiksa yoki kelmasa
 
-1. Bildirishnoma sinovi ekranida **Hisobotni ulashish**ni bosing va hisobotni Telegram’da yuboring: unda telefon, ruxsatlar, kutilayotgan eslatmalar va jurnal boʻladi.
+1. Diagnostika ekranida **Hisobotni ulashish**ni bosing va hisobotni Telegram’da yuboring: unda telefon, ruxsatlar, kutilayotgan eslatmalar va jurnal boʻladi.
 2. Keyin batareya cheklovini olib tashlab, oʻsha sinovni takrorlang. “Ilova sozlamalarini ochish” ilovaning tizim sahifasini ochadi. Menyu nomlari telefonga qarab farq qiladi:
    - **Xiaomi:** Avtomatik ishga tushirish → yoqish; Batareya tejash → Cheklovsiz.
    - **Samsung:** Batareya → Cheklanmagan; Sozlamalar → Batareya → “Foydalanilmayotgan ilovalarni uyqu rejimiga oʻtkazish” roʻyxatidan chiqarish.

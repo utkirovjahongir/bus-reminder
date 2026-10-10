@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bus of design 01, monochrome, for themed icons (Android 13+), inside the 72 dp
+     safe zone of a 108 dp adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="24"
+        android:translateY="24"
+        android:scaleX="2.5"
+        android:scaleY="2.5">
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2.2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M7,3H17A3,3 0,0 1,20 6V14A3,3 0,0 1,17 17H7A3,3 0,0 1,4 14V6A3,3 0,0 1,7 3Z M4,11H20 M8,21V17 M16,21V17" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M8,14m-1,0a1,1 0,1 0,2 0a1,1 0,1 0,-2 0 M16,14m-1,0a1,1 0,1 0,2 0a1,1 0,1 0,-2 0" />
+    </group>
+</vector>

@@ -107,18 +107,24 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 
 ## Phase 7 — Release and pilot
 
-- [ ] App icon (adaptive and monochrome), splash in brand colours
-- [ ] Upload keystore: create it, back it up in two places off this machine, `key.properties` stays git-ignored. If it is lost, pilot users must uninstall to update
-- [ ] versionCode / versionName scheme; test the release APK on the three Phase 3 phones
-- [ ] Pilot distribution: Telegram group, an install guide with Xiaomi and Tecno settings, a universal APK (or arm64-v8a plus armeabi-v7a: many cheap phones are 32-bit)
-- [ ] Feedback form and pilot metrics (SPEC §8); ask for a Diagnostika report on every missed reminder
-- [ ] Short privacy note: what is stored and that it stays on the phone (also needed for Play later)
+Everything a pilot needs is written down in `docs/RELEASE.md` (Uzbek); the open items are Jahongir's.
+
+- [x] App icon: adaptive (the bus of design 01, asphalt on `signal`), monochrome for themed icons; Flutter's PNGs removed. Splash: asphalt with the icon (Android 12+ system splash, a layer-list before it)
+- [x] Release signing from `android/key.properties` (git-ignored), falling back to the debug key with a warning on stderr; checked with a throwaway key and `apksigner`
+- [ ] Create the keystore and back it up in two places off this machine (Jahongir; RELEASE §1). If it is lost, pilot users must uninstall to update. On Play later, upload this key as the app signing key so pilot installs keep updating
+- [x] Version scheme (RELEASE §2): `+N` grows with every APK given out; `0.x` during the pilot. The pilot always gets one ARM APK (`--target-platform android-arm,android-arm64`, 39 MB), never split APKs, whose versionCodes are offset by 1000s
+- [ ] Test the signed release APK on the three Phase 3 phones
+- [x] Pilot guide (RELEASE §4–5): who, the Telegram group, update rule, an install text to paste (unknown sources, Play Protect, Xiaomi scan, permissions, battery guide)
+- [ ] Create the Telegram group and the feedback form (questions and metric formulas in RELEASE §6)
+- [x] Privacy note `docs/PRIVACY.md` (uz, ru). The release APK has no INTERNET permission
+- [x] Android backup and phone-to-phone transfer leave out the plugin's list of scheduled reminders (SPEC §5): restored on a new phone it would hide that nothing is scheduled
+- [ ] Register in the Android Developer Console before Google's developer verification reaches all countries (2027; live in four countries since 2026-09-30). The free limited-distribution account covers 20 devices
 
 ## Later (not MVP)
 
 - "Yetib borishim kerak" mode (needs the ride duration)
 - Skip one day ("Bugun kerak emas"); public-holiday calendar
-- Play Store: an organisation account needs a D-U-N-S number, which takes weeks, so start it during the pilot; a new personal account must first run a closed test with testers for 14 days
+- Play Store: an organisation account needs a D-U-N-S number, which takes weeks, so start it during the pilot; a new personal account must first run a closed test with testers for 14 days. Needs a 512 px icon, screenshots and the privacy note at a public URL
 - Firebase, phone login, shared "Avtobus oʻtdi": phone numbers are personal data, and Uzbekistan's personal-data law requires citizens' data to be stored on servers in Uzbekistan. Check before choosing Firebase
 - Live `ArrivalSource` (ATTO, Ministry)
 - Location: nearby stops, automatic walking time
@@ -137,3 +143,6 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 - 2026-10-10: Phase 2 done: domain layer and its tests. SPEC refined while coding: Chiqdim drops both reminders of the trip, Keyingi avtobus clears Chiqdim, the Home countdown runs across midnight, "Hozir chiqing" shows for at least a minute when the buffer is 0, a "nothing ahead" Home state.
 - 2026-10-10: Phase 3 code done (112 tests): gateway, channels, reminder text, notification lab, background buttons, test checklist. The release APK is ready for the phone tests; the gate stays open until they pass.
 - 2026-10-10: Phase 4 done (153 tests): drift storage, repositories, reconcile, trip actions from notifications in the background isolate, permission service. A fake gateway that dropped payloads made reconcile look non-idempotent; the real plugin returns them, the fake now does too.
+- 2026-10-10: Phase 5 done except the map (waits for the Yandex key): every designed screen plus the empty Home, Yoʻnalishlar, archive, About and Diagnostika, in uz and ru. Kirish keeps the phone field with a fixed +998, stored on the phone only.
+- 2026-10-10: Phase 6 import done (217 tests): 1977 stops from OpenStreetMap. Field checks wait for the pilot users' routes.
+- 2026-10-10: Phase 7 groundwork: icon, splash, key.properties signing, `docs/RELEASE.md`, `docs/PRIVACY.md`. Found while writing the privacy note that Android backup would restore the plugin's list of scheduled reminders onto a new phone, where reconcile would trust it and schedule nothing; that file is now excluded. What remains is on Jahongir's side: phone tests, keystore, Yandex key, pilot group.
