@@ -81,7 +81,7 @@ Prove delivery before any screen. The lab screen stays and grows into Diagnostik
 
 Match `design/screens/`. Screens marked *new* have no design yet: build them from DESIGN.md tokens and show screenshots before moving on.
 
-- [~] Shared widgets: primary and secondary buttons, chip, section label, surface card, step bar, status pill, icon tile, text link (done); −/+ stepper, switch, bus badge, wizard top bar, banner (with their screens)
+- [x] Shared widgets: primary, secondary and text-link buttons, chip, section label, surface card, step bar, status pill, icon tile, −/+ stepper, switch, bus badge, wizard top bar, dashed box, wheel time picker
 - [x] 01 Kirish: icons, promise, 3 steps, phone with fixed +998, "Davom etish" / "Roʻyxatdan oʻtmasdan boshlash", uz/ru switch (saved, renames the notification channels). A scrolling list, so nothing is out of reach on small phones
 - [x] 02 Ruxsatlar: notifications and exact alarm, granted pill or highlighted card with its button; refreshed on resume; "Keyinroq" when something is missing. Also opens later (Home banner). Location card arrives with the map
 - [x] *new* Battery guide: per-maker steps (Xiaomi, Samsung, Tecno/Infinix/itel, Huawei/Honor, Oppo/Realme/Vivo), "Sozlamalarni ochish", a one-minute test reminder; shown after Ruxsatlar only when the maker needs it and the app is not exempt
@@ -92,9 +92,9 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 - [x] 07 Vaqt va takrorlash: mode pills, 7-day date strip, weekday chips (a tap switches to custom), our wheel time picker, "Yetib borishim kerak" shown disabled ("tez orada"), "Avtobus har N daqiqada" (Bilmayman = 15), dashed summary including what happens today. The bus time starts empty: Saqlash waits for it
 - [x] Edit route: same wizard, prefilled, at `/routes/:id/edit`; delete (long-press, confirmation sheet) and pause (switch) in the Yoʻnalishlar tab; each reconciles
 - [x] *new* Yoʻnalishlar tab: every route, reminders switch, tap to edit, long-press to delete
-- [ ] 08 Sozlamalar: language, defaults for new routes, sound, second reminder, archive (restore = pick a new date), About (version, OpenStreetMap and font attributions)
-- [ ] *new* Diagnostika (hidden in Settings): permission states, schedule mode, pending notifications, last reconcile, phone model, export taps as CSV, share a report
-- [ ] Map stop picker (last): yandex_maps_mapkit_lite, display only, key through `--dart-define`; without a key the wizard falls back to search; the Yandex logo stays visible
+- [x] 08 Sozlamalar (design 08): language segment (reconciles, renames channels), defaults in a stepper sheet, sound and second-reminder switches (reconcile), archive with count; plus "Ruxsatlar va batareya" and "Ilova haqida". Archive screen: restore for one of the next 7 days, long-press to delete. About: version, phone, OSM and font credits, licences
+- [x] *new* Diagnostika = the notification lab, reached from About: permissions, phone, test trips, pending list, event log (includes every reconcile), shared report with the last reconcile and taps as CSV
+- [ ] **Waiting for the Yandex MapKit key.** Map stop picker (last): yandex_maps_mapkit_lite, display only, key through `--dart-define`; without a key the wizard falls back to search; the Yandex logo stays visible
 - **Done when:** the whole flow works on a phone in uz and ru, with widget tests for wizard validation and Home states on a fake clock.
 
 ## Phase 6 — Stops data (parallel track: can start now)

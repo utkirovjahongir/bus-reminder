@@ -9,10 +9,10 @@ import '../../core/theme/app_text.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/app_switch.dart';
 import '../../core/widgets/primary_button.dart';
-import '../../core/widgets/secondary_button.dart';
 import '../../domain/model/bus_route.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../home/home_controller.dart';
+import 'delete_route_sheet.dart';
 import 'route_row.dart';
 import 'routes_controller.dart';
 
@@ -27,47 +27,6 @@ class RoutesScreen extends ConsumerWidget {
     final language = ref.watch(appSettingsProvider.select((s) => s.language));
     final routes = ref.watch(currentRoutesProvider).value;
     final controller = ref.read(routesControllerProvider.notifier);
-
-    Future<void> confirmDelete(BusRoute route) async {
-      final yes = await showModalBottomSheet<bool>(
-        context: context,
-        backgroundColor: AppColors.surface,
-        showDragHandle: true,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        builder: (context) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.deleteRouteTitle, style: AppText.title),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.deleteRouteBody(route.name),
-                  style: AppText.bodyMedium.copyWith(
-                    color: AppColors.textMuted,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                _DangerButton(
-                  label: l10n.delete,
-                  onPressed: () => Navigator.of(context).pop(true),
-                ),
-                const SizedBox(height: 8),
-                SecondaryButton(
-                  label: l10n.cancel,
-                  onPressed: () => Navigator.of(context).pop(false),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      if (yes ?? false) await controller.delete(route.id);
-    }
 
     return Scaffold(
       body: SafeArea(
@@ -103,7 +62,11 @@ class RoutesScreen extends ConsumerWidget {
                     onChanged: (on) => controller.setPaused(route.id, !on),
                   ),
                   onTap: () => context.push(AppRoutes.editRoute(route.id)),
-                  onLongPress: () => confirmDelete(route),
+                  onLongPress: () async {
+                    if (await confirmDeleteRoute(context, route)) {
+                      await controller.delete(route.id);
+                    }
+                  },
                 ),
               ),
           ],
@@ -126,30 +89,6 @@ class RoutesScreen extends ConsumerWidget {
                 color: AppColors.onLight,
               ),
             ),
-    );
-  }
-}
-
-/// A 56-high `alert` button for destructive actions.
-class _DangerButton extends StatelessWidget {
-  const _DangerButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.alert,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(18),
-        child: SizedBox(
-          height: 56,
-          child: Center(child: Text(label, style: AppText.button)),
-        ),
-      ),
     );
   }
 }

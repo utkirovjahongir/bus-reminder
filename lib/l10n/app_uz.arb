@@ -304,5 +304,35 @@
   "@deleteRouteBody": { "placeholders": { "name": { "type": "String" } } },
   "delete": "Oʻchirish",
   "cancel": "Bekor qilish",
-  "remindersSwitch": "Eslatmalar"
+  "remindersSwitch": "Eslatmalar",
+
+  "settingsLanguage": "Til",
+  "settingsDefaults": "Standart qiymatlar",
+  "settingsDefaultsHint": "Yangi yoʻnalishlar shu qiymatlardan boshlanadi; saqlanganlari oʻzgarmaydi.",
+  "settingsLead": "Eslatma chiqishdan oldin",
+  "settingsSound": "Ovoz va tebranish",
+  "settingsSoundHint": "Qulflangan ekranda ham",
+  "settingsSecond": "Ikkinchi eslatma",
+  "settingsSecondHint": "“Hozir chiqing” xabari",
+  "settingsArchive": "Bir martalik yoʻnalishlar arxivi",
+  "archiveCount": "{count} ta",
+  "@archiveCount": { "placeholders": { "count": { "type": "int" } } },
+  "settingsPermissions": "Ruxsatlar va batareya",
+  "settingsAbout": "Ilova haqida",
+
+  "archiveTitle": "Arxiv",
+  "archiveEmpty": "Arxiv boʻsh. Bir martalik yoʻnalish safardan keyin shu yerga tushadi.",
+  "archiveRestore": "Qayta yoqish",
+  "restoreTitle": "Qaysi kuni?",
+
+  "aboutText": "Vaqtida avtobus kelishidan oldin uydan qachon chiqishni aytadi. Hamma maʼlumot faqat telefoningizda saqlanadi.",
+  "aboutVersion": "Versiya {version}",
+  "@aboutVersion": { "placeholders": { "version": { "type": "String" } } },
+  "aboutPhone": "Telefon: {phone}",
+  "@aboutPhone": { "placeholders": { "phone": { "type": "String" } } },
+  "aboutOsm": "Bekatlar: © OpenStreetMap hissadorlari, ODbL litsenziyasi (openstreetmap.org/copyright).",
+  "aboutFonts": "Shriftlar: Unbounded va Golos Text, SIL Open Font License.",
+  "aboutLicenses": "Litsenziyalar",
+  "aboutDiagnostics": "Diagnostika",
+  "aboutDiagnosticsHint": "Eslatma kelmasa: sinov va hisobot"
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaqtida/features/diagnostics/notification_lab_controller.dart';
 import 'package:vaqtida/notifications/notification_gateway.dart';
 
 import '../notifications/fakes.dart';
@@ -17,12 +19,29 @@ Future<FakeGateway> openLab(WidgetTester tester, {bool exact = true}) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('Sozlamalar'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Bildirishnoma sinovi'));
+  await tester.tap(find.text('Ilova haqida'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Diagnostika'));
   await tester.pumpAndSettle();
   return t.gateway;
 }
 
 void main() {
+  appTest('the shared report carries the last reconcile and the taps', (
+    tester,
+  ) async {
+    await openLab(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('Bildirishnoma sinovi')),
+    );
+    final report = await container
+        .read(notificationLabProvider.notifier)
+        .fullReport();
+    expect(report, contains('Xiaomi Phone'));
+    expect(report, contains('reconcile: '));
+    expect(report, contains('id,kind,at,route_id'));
+  });
+
   appTest('shows the phone and its permissions', (tester) async {
     await openLab(tester);
     expect(find.text('Xiaomi Phone · Android 14 (API 34)'), findsOneWidget);

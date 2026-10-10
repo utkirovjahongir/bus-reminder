@@ -219,5 +219,32 @@
   "deleteRouteBody": "Маршрут «{name}» и его напоминания удалятся.",
   "delete": "Удалить",
   "cancel": "Отмена",
-  "remindersSwitch": "Напоминания"
+  "remindersSwitch": "Напоминания",
+
+  "settingsLanguage": "Язык",
+  "settingsDefaults": "Значения по умолчанию",
+  "settingsDefaultsHint": "С них начинаются новые маршруты; сохранённые не меняются.",
+  "settingsLead": "Напоминать до выхода",
+  "settingsSound": "Звук и вибрация",
+  "settingsSoundHint": "Даже на заблокированном экране",
+  "settingsSecond": "Второе напоминание",
+  "settingsSecondHint": "«Выходите сейчас»",
+  "settingsArchive": "Архив разовых маршрутов",
+  "archiveCount": "{count}",
+  "settingsPermissions": "Разрешения и батарея",
+  "settingsAbout": "О приложении",
+
+  "archiveTitle": "Архив",
+  "archiveEmpty": "Архив пуст. Разовый маршрут попадает сюда после поездки.",
+  "archiveRestore": "Включить снова",
+  "restoreTitle": "На какой день?",
+
+  "aboutText": "Vaqtida подсказывает, когда выходить из дома, чтобы успеть на автобус. Все данные хранятся только на вашем телефоне.",
+  "aboutVersion": "Версия {version}",
+  "aboutPhone": "Телефон: {phone}",
+  "aboutOsm": "Остановки: © участники OpenStreetMap, лицензия ODbL (openstreetmap.org/copyright).",
+  "aboutFonts": "Шрифты: Unbounded и Golos Text, SIL Open Font License.",
+  "aboutLicenses": "Лицензии",
+  "aboutDiagnostics": "Диагностика",
+  "aboutDiagnosticsHint": "Если напоминание не пришло: проверка и отчёт"
 }

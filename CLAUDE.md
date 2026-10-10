@@ -12,7 +12,7 @@ Read first: `docs/MVP-REJA.md` (product plan, Uzbek), `docs/DESIGN.md` (look and
 
 ## Status
 
-Phases 1, 2 and 4 are built and Phase 3 code is in: app `Vaqtida` (`uz.twivdev.vaqtida`, Dart package `vaqtida`); pure-Dart domain in `lib/domain/`; drift storage and repositories in `lib/data/`; notifications, reconcile and trip actions in `lib/notifications/`; the object graph in `lib/core/di/app_services.dart`; the notification lab (Settings → Bildirishnoma sinovi). Screens other than the lab are placeholders. Open: run `docs/TEST-CHECKLIST.md` on real phones (Phase 3 gate). Next: Phase 5 screens.
+Phases 1, 2, 4 and 5 (all screens but the map) are built; Phase 3 code is in. Package `uz.twivdev.vaqtida`, Dart package `vaqtida`. Layers: `lib/domain/` (pure Dart), `lib/data/` (drift, repositories), `lib/notifications/` (gateway, reconcile, trip actions), `lib/core/di/app_services.dart` (object graph), `lib/features/` (screens). Widget tests that pump the app use `appTest` (test/support/test_services.dart). Open: the Phase 3 phone tests (`docs/TEST-CHECKLIST.md`), the map (needs a Yandex MapKit key), Phase 6 stops, Phase 7 release.
 
 ## Toolchain (same machine as sfa-mobile)
 

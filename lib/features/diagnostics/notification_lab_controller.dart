@@ -160,10 +160,31 @@ class NotificationLabController extends Notifier<NotificationLabState> {
     ].join('\n');
   }
 
+  /// [report] plus the last reconcile and every tap as CSV (the pilot's
+  /// crowd-data seed, SPEC §8).
+  Future<String> fullReport() async {
+    final settings = await ref
+        .read(settingsRepositoryProvider)
+        .load(deviceLanguageCode: _language);
+    final last = settings.lastReconcileAt;
+    return [
+      report(),
+      '',
+      'reconcile: ${last == null ? '—' : '${clockTime(last)} '
+                '(${settings.lastReconcileReason ?? ''})'}',
+      '',
+      'taps.csv',
+      await ref.read(tapRepositoryProvider).csv(),
+    ].join('\n');
+  }
+
   Future<void> shareReport() async {
     await refresh();
     await SharePlus.instance.share(
-      ShareParams(text: report(), subject: 'Vaqtida: ${_l10n.labTitle}'),
+      ShareParams(
+        text: await fullReport(),
+        subject: 'Vaqtida: ${_l10n.labTitle}',
+      ),
     );
   }
 }

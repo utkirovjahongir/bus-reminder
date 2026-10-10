@@ -8,6 +8,8 @@ import '../../features/permissions/battery_guide_screen.dart';
 import '../../features/permissions/permissions_screen.dart';
 import '../../features/route_wizard/route_wizard_screen.dart';
 import '../../features/routes/routes_screen.dart';
+import '../../features/settings/about_screen.dart';
+import '../../features/settings/archive_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/home_shell.dart';
 import '../../features/welcome/welcome_screen.dart';
@@ -22,6 +24,8 @@ abstract final class AppRoutes {
   static const newRoute = '/routes/new';
   static const settings = '/settings';
   static const notificationLab = '/settings/lab';
+  static const archive = '/settings/archive';
+  static const about = '/settings/about';
 
   static String editRoute(int id) => '/routes/$id/edit';
 
@@ -103,6 +107,16 @@ GoRouter buildRouter(Ref ref) {
                     path: 'lab',
                     parentNavigatorKey: _rootKey,
                     builder: (_, _) => const NotificationLabScreen(),
+                  ),
+                  GoRoute(
+                    path: 'archive',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, _) => const ArchiveScreen(),
+                  ),
+                  GoRoute(
+                    path: 'about',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, _) => const AboutScreen(),
                   ),
                 ],
               ),
