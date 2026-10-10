@@ -23,6 +23,8 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const notificationLab = '/settings/lab';
 
+  static String editRoute(int id) => '/routes/$id/edit';
+
   /// Reachable before onboarding is done.
   static const onboarding = {welcome, permissions, battery};
 }
@@ -79,6 +81,13 @@ GoRouter buildRouter(Ref ref) {
                     path: 'new',
                     parentNavigatorKey: _rootKey,
                     builder: (_, _) => const RouteWizardScreen(),
+                  ),
+                  GoRoute(
+                    path: ':id/edit',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, state) => RouteWizardScreen(
+                      routeId: int.tryParse(state.pathParameters['id']!) ?? 0,
+                    ),
                   ),
                 ],
               ),

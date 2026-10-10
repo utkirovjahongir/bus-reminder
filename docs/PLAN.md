@@ -87,10 +87,10 @@ Match `design/screens/`. Screens marked *new* have no design yet: build them fro
 - [x] *new* Battery guide: per-maker steps (Xiaomi, Samsung, Tecno/Infinix/itel, Huawei/Honor, Oppo/Realme/Vivo), "Sozlamalarni ochish", a one-minute test reminder; shown after Ruxsatlar only when the maker needs it and the app is not exempt
 - [ ] 03 Bosh ekran: hero in every state, route list, FAB, banners, minute tick, "Avtobus oʻtdi" and "Chiqdim" (SPEC §6)
 - [ ] *new* Empty Home (no routes)
-- [ ] 05 Bekat va avtobus: name, offline stop search with direction, bus chips, "Roʻyxatda yoʻq" free text
-- [ ] 06 Yurish vaqti: steppers walk 1–60, buffer 0–15, lead 5–30 by 5; live preview
-- [ ] 07 Vaqt va takrorlash: modes, date strip, weekday chips, summary sentence, validation; *new* optional "Avtobus har N daqiqada" stepper under the bus time; *new* time picker in our style (not the stock Material dialog); "Yetib borishim kerak" visible but disabled ("tez orada")
-- [ ] Edit route (same wizard, prefilled), delete with confirmation, pause
+- [x] 05 Bekat va avtobus: name (empty → "Novza · 51"), offline stop search with direction and OSM credit, bus chips + "Boshqa", "Roʻyxatda yoʻq" free text (the only way until Phase 6 fills the stops). The map box waits for the Yandex key
+- [x] 06 Yurish vaqti: big walk stepper, buffer and lead steppers, live Eslatma → Chiqish → Avtobus preview
+- [x] 07 Vaqt va takrorlash: mode pills, 7-day date strip, weekday chips (a tap switches to custom), our wheel time picker, "Yetib borishim kerak" shown disabled ("tez orada"), "Avtobus har N daqiqada" (Bilmayman = 15), dashed summary including what happens today. The bus time starts empty: Saqlash waits for it
+- [~] Edit route: same wizard, prefilled, at `/routes/:id/edit` (done); delete with confirmation and pause come with the Yoʻnalishlar tab
 - [ ] *new* Yoʻnalishlar tab: all routes with pause, edit, delete
 - [ ] 08 Sozlamalar: language, defaults for new routes, sound, second reminder, archive (restore = pick a new date), About (version, OpenStreetMap and font attributions)
 - [ ] *new* Diagnostika (hidden in Settings): permission states, schedule mode, pending notifications, last reconcile, phone model, export taps as CSV, share a report

@@ -46,11 +46,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Yoʻnalish qoʻshish'));
     await tester.pumpAndSettle();
-    expect(find.text('Yangi yoʻnalish'), findsOneWidget);
+    expect(find.text('Yangi yoʻnalish · 1 / 3'), findsOneWidget);
     expect(find.text('Asosiy'), findsNothing); // the wizard covers the tabs
 
     final back = MaterialLocalizations.of(
-      tester.element(find.text('Yangi yoʻnalish')),
+      tester.element(find.text('Yangi yoʻnalish · 1 / 3')),
     );
     await tester.tap(find.bySemanticsLabel(back.backButtonTooltip));
     await tester.pumpAndSettle();

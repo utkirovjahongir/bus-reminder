@@ -149,5 +149,112 @@
   "batteryTestHint": "Bir daqiqada sinov eslatmasi keladi. Ekranni oʻchirib kuting.",
   "batteryTestScheduled": "Sinov eslatmasi {time} da keladi.",
   "@batteryTestScheduled": { "placeholders": { "time": { "type": "String" } } },
-  "done": "Tayyor"
+  "done": "Tayyor",
+
+  "editRouteTitle": "Yoʻnalishni tahrirlash",
+  "stepStopTitle": "Bekat va avtobus",
+  "stepWalkTitle": "Yurish vaqti",
+  "stepTimeTitle": "Vaqt va takrorlash",
+  "next": "Keyingi",
+  "save": "Saqlash",
+
+  "routeNameLabel": "Yoʻnalish nomi",
+  "routeNameHint": "Masalan, Uy → Ish",
+  "stopSearchHint": "Bekat nomini qidiring",
+  "stopNotFound": "Bunday bekat topilmadi.",
+  "stopsNotReady": "Bekatlar roʻyxati hali tayyor emas: bekat va avtobusni oʻzingiz yozing.",
+  "stopNotListed": "Roʻyxatda yoʻq? Oʻzingiz yozing",
+  "stopTowards": "{place} tomon",
+  "@stopTowards": { "placeholders": { "place": { "type": "String" } } },
+  "stopChange": "Boshqa bekat",
+  "osmCredit": "Bekatlar: © OpenStreetMap",
+  "stopNameLabel": "Bekat nomi",
+  "stopNameHint": "Masalan, Novza",
+  "busNumberLabel": "Avtobus raqami",
+  "busNumberHint": "Masalan, 51",
+  "busesAtStop": "{stop} bekatidan oʻtadigan avtobuslar",
+  "@busesAtStop": { "placeholders": { "stop": { "type": "String" } } },
+  "busOther": "Boshqa",
+  "chosenLabel": "Tanlangan:",
+  "busName": "{bus}-avtobus",
+  "@busName": { "placeholders": { "bus": { "type": "String" } } },
+
+  "walkQuestion": "Uydan {stop} bekatigacha necha daqiqa yurasiz?",
+  "@walkQuestion": { "placeholders": { "stop": { "type": "String" } } },
+  "minutesWord": "daqiqa",
+  "minShort": "daq",
+  "bufferLabel": "Bekatda zaxira",
+  "leadLabel": "Eslatma oldidan",
+  "decrease": "Kamaytirish",
+  "increase": "Koʻpaytirish",
+  "previewTitle": "Masalan, {bus}-avtobus {time} da kelsa",
+  "@previewTitle": {
+    "placeholders": { "bus": { "type": "String" }, "time": { "type": "String" } }
+  },
+  "previewRemind": "Eslatma",
+  "previewLeave": "Chiqish",
+  "previewBus": "Avtobus",
+  "previewFormula": "Chiqish = avtobus vaqti − yurish − zaxira. Keyinroq yurish vaqtini ilova oʻzi hisoblaydigan qilamiz.",
+
+  "whenQuestion": "Bu yoʻnalishda qachon yurasiz?",
+  "modeOnce": "Bir marta",
+  "modeOnceHint": "Bitta sana",
+  "modeDaily": "Har kuni",
+  "modeDailyHint": "Dushanba – Yakshanba",
+  "modeWeekdays": "Ish kunlari",
+  "modeWeekdaysHint": "Dushanba – Juma",
+  "modeCustom": "Tanlangan kunlar",
+  "modeCustomHint": "Oʻzingiz belgilaysiz",
+  "dateLabel": "Sana",
+  "today": "Bugun",
+  "onceArchiveNote": "Safardan keyin yoʻnalish arxivga tushadi, kerak boʻlsa qayta yoqasiz.",
+  "weekdaysLabel": "Hafta kunlari",
+  "timeModeBus": "Avtobusga chiqaman",
+  "timeModeArrive": "Yetib borishim kerak",
+  "soon": "tez orada",
+  "busAtStop": "{bus}-avtobus, {stop}",
+  "@busAtStop": {
+    "placeholders": { "bus": { "type": "String" }, "stop": { "type": "String" } }
+  },
+  "change": "Oʻzgartirish",
+  "pickTime": "Vaqtni tanlash",
+  "busTimeTitle": "Avtobus vaqti",
+  "intervalLabel": "Avtobus har necha daqiqada keladi?",
+  "intervalUnknown": "Bilmayman",
+  "intervalHint": "“Keyingi avtobus” eslatmani shuncha daqiqaga suradi. Bilmasangiz, 15 daqiqa olinadi.",
+
+  "summaryOnce": "{date} kuni soat {remind} da eslatamiz, {leave} da chiqasiz.",
+  "@summaryOnce": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "remind": { "type": "String" },
+      "leave": { "type": "String" }
+    }
+  },
+  "summaryDaily": "Har kuni soat {remind} da eslatamiz, {leave} da chiqasiz.",
+  "@summaryDaily": {
+    "placeholders": { "remind": { "type": "String" }, "leave": { "type": "String" } }
+  },
+  "summaryWeekdays": "Har ish kuni soat {remind} da eslatamiz, {leave} da chiqasiz.",
+  "@summaryWeekdays": {
+    "placeholders": { "remind": { "type": "String" }, "leave": { "type": "String" } }
+  },
+  "summaryCustom": "Har {days} soat {remind} da eslatamiz, {leave} da chiqasiz.",
+  "@summaryCustom": {
+    "placeholders": {
+      "days": { "type": "String" },
+      "remind": { "type": "String" },
+      "leave": { "type": "String" }
+    }
+  },
+  "summaryNoTime": "Avtobus vaqtini tanlang.",
+  "summaryTodayLeaveOnly": "Bugun eslatma vaqti oʻtgan: faqat {leave} da “Hozir chiqing” keladi.",
+  "@summaryTodayLeaveOnly": { "placeholders": { "leave": { "type": "String" } } },
+  "summaryTodayPassed": "Bugungi vaqt oʻtdi: eslatmalar keyingi safardan boshlanadi.",
+
+  "problemNameLong": "Nom 30 belgidan oshmasin.",
+  "problemStop": "Bekatni tanlang yoki yozing.",
+  "problemBus": "Avtobus raqamini tanlang yoki yozing.",
+  "problemDays": "Kamida bitta kunni tanlang.",
+  "problemOncePast": "Bu vaqt oʻtib ketgan: boshqa vaqt yoki sana tanlang."
 }

@@ -68,3 +68,51 @@ String clockTime(DateTime instant) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(minutes ~/ 60)}:${two(minutes % 60)}';
 }
+
+const _uzShort = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+const _ruShort = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+/// Day chips (design 07): "Du" … "Ya" / "Пн" … "Вс"; ISO weekday 1–7.
+String weekdayShort(int weekday, AppLanguage language) => switch (language) {
+  AppLanguage.uz => _uzShort[weekday - 1],
+  AppLanguage.ru => _ruShort[weekday - 1],
+};
+
+/// "14-oktabr" / "14 октября".
+String dayMonth(DateTime date, AppLanguage language) => switch (language) {
+  AppLanguage.uz => '${date.day}-${_uzMonths[date.month - 1]}',
+  AppLanguage.ru => '${date.day} ${_ruMonths[date.month - 1]}',
+};
+
+const _ruDative = [
+  'понедельникам',
+  'вторникам',
+  'средам',
+  'четвергам',
+  'пятницам',
+  'субботам',
+  'воскресеньям',
+];
+
+/// The days in a summary sentence, Monday first: "dushanba, chorshanba,
+/// juma" / "понедельникам, средам и пятницам" (after "Har" / "По").
+String weekdayList(Iterable<int> days, AppLanguage language) {
+  final sorted = days.toList()..sort();
+  switch (language) {
+    case AppLanguage.uz:
+      return sorted.map((d) => _uzWeekdays[d - 1].toLowerCase()).join(', ');
+    case AppLanguage.ru:
+      final words = sorted.map((d) => _ruDative[d - 1]).toList();
+      return words.length < 2
+          ? words.join()
+          : '${words.sublist(0, words.length - 1).join(', ')} и ${words.last}';
+  }
+}
+
+/// "08:11" for minutes after midnight, wrapping past either end of the day
+/// (a reminder for a 00:05 bus is "23:46").
+String clockFromMinutes(int minutes) {
+  final m = ((minutes % 1440) + 1440) % 1440;
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(m ~/ 60)}:${two(m % 60)}';
+}
