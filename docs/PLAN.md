@@ -135,6 +135,7 @@ Everything a pilot needs is written down in `docs/RELEASE.md` (Uzbek); the open 
 ## Waiting on outside answers
 
 - Ministry of Transport: on 2026-10-09 info@mintrans.uz asked for the appeal to be re-sent signed; signed and electronic versions are in `docs/murojaat/` (git-ignored)
+- Ministry of Transport, follow-up: the first appeal was forwarded to the Digital Transport Centre and closed without an answer, so a follow-up asking for a real answer went to the Ministry through murojaat.gov.uz on 2026-11-17. Answer due in about 15 days, at most a month. Number, status code and sent text: `docs/murojaat/Murojaatlar_jurnali.txt`
 - ATTO: request text prepared for the atto.uz/uz/carriers form; phone 78 140 0808
 
 ## Journal
