@@ -6,6 +6,7 @@ import 'package:vaqtida/core/di/providers.dart';
 import 'package:vaqtida/core/router/app_router.dart';
 import 'package:vaqtida/data/stops/stops_asset.dart';
 import 'package:vaqtida/domain/model/recurrence.dart';
+import 'package:vaqtida/domain/model/route_pattern.dart';
 import 'package:vaqtida/domain/model/stop.dart';
 
 import '../domain/fixtures.dart';
@@ -152,6 +153,78 @@ void main() {
     expect(saved.stopTowards, 'Chorsu');
     expect(saved.busNumber, '67');
     expect(saved.recurrence, Custom({1, 2, 3, 4, 5, 6}));
+  });
+
+  group('direction', () {
+    Stop stop(String id, String name) => Stop(
+      id: id,
+      nameUz: name,
+      nameRu: name,
+      lat: 41.3,
+      lng: 69.2,
+      buses: const ['87'],
+    );
+    RoutePattern pattern(String id, String to, List<String> stops) =>
+        RoutePattern(
+          id: id,
+          ref: '87',
+          fromUz: stops.first,
+          fromRu: stops.first,
+          toUz: to,
+          toRu: to,
+          stopIds: stops,
+          segmentMetres: [for (var i = 1; i < stops.length; i++) 600],
+        );
+    final asset = StopsAsset(
+      dataVersion: 3,
+      stops: [stop('a', 'Beruniy'), stop('b', 'Sagbon'), stop('c', 'Olmos')],
+      patterns: [
+        pattern('r1', 'Qoraqamish 2/4', ['a', 'b', 'c']),
+        pattern('r2', 'Chilonzor 30', ['c', 'b', 'a']),
+      ],
+    );
+
+    Future<void> pick(WidgetTester tester, String query, String name) async {
+      await tapText(tester, 'Yoʻnalish qoʻshish');
+      await typeInto(tester, 'Bekat nomini qidiring', query);
+      await tapText(tester, name);
+    }
+
+    Future<void> finish(WidgetTester tester) async {
+      await tapText(tester, 'Keyingi');
+      await tapText(tester, 'Keyingi');
+      await tapText(tester, 'Vaqtni tanlash');
+      await tapText(tester, 'Tayyor');
+      await tapText(tester, 'Saqlash');
+    }
+
+    appTest('both ways at the stop: the user says which', (tester) async {
+      final t = await openApp(tester);
+      await t.services.stops.seedIfNewer(asset);
+      await pick(tester, 'sag', 'Sagbon');
+      expect(find.text('Qaysi tomonga?'), findsOneWidget);
+      expect(find.text('Chilonzor 30 tomon'), findsOneWidget);
+      expect(
+        enabled(tester, 'Keyingi'),
+        isFalse,
+      ); // the bus alone is not enough
+      await tapText(tester, 'Qoraqamish 2/4 tomon');
+      expect(enabled(tester, 'Keyingi'), isTrue);
+      await finish(tester);
+      expect((await t.services.routes.current()).single.patternId, 'r1');
+    });
+
+    appTest('one way only (the other ends here): nothing to ask', (
+      tester,
+    ) async {
+      final t = await openApp(tester);
+      await t.services.stops.seedIfNewer(asset);
+      await pick(tester, 'beru', 'Beruniy');
+      expect(find.text('Qaysi tomonga?'), findsNothing);
+      expect(enabled(tester, 'Keyingi'), isTrue);
+      await finish(tester);
+      expect((await t.services.routes.current()).single.patternId, 'r1');
+    });
   });
 
   appTest('editing opens on the saved route and updates it', (tester) async {

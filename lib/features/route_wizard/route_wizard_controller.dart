@@ -31,12 +31,61 @@ class RouteWizardController extends AsyncNotifier<RouteDraft> {
     final stop = stopId == null
         ? null
         : await ref.read(stopRepositoryProvider).byId(stopId);
-    return RouteDraft.fromRoute(
-      route,
-      stopBuses: stop?.buses ?? const [],
-      today: today,
+    return _withDirection(
+      RouteDraft.fromRoute(
+        route,
+        stopBuses: stop?.buses ?? const [],
+        today: today,
+      ),
     );
   }
+
+  /// [d] with the directions its stop and bus offer: one is picked
+  /// silently; with more, the saved one stays if it still exists (or one
+  /// going the same way), else the user picks (docs/SPEC.md §7).
+  Future<RouteDraft> _withDirection(RouteDraft d) async {
+    final stopId = d.stopId;
+    if (d.freeText || stopId == null || d.busNumber.trim().isEmpty) {
+      return d.copyWith(patternId: null, patternChoices: const []);
+    }
+    final patterns = ref.read(patternRepositoryProvider);
+    final choices = await patterns.choices(stopId, d.busNumber);
+    String? id;
+    if (choices.length == 1) {
+      id = choices.single.id;
+    } else if (d.patternId case final saved?) {
+      final same = choices.where((p) => p.id == saved).firstOrNull;
+      if (same != null) {
+        id = same.id;
+      } else if (await patterns.byId(saved) case final old?) {
+        id = choices.where((p) => p.toUz == old.toUz).firstOrNull?.id;
+      }
+    }
+    return d.copyWith(patternId: id, patternChoices: choices);
+  }
+
+  /// Looks up the directions after the stop or the bus changed; drops the
+  /// answer if they changed again meanwhile.
+  Future<void> _resolveDirection() async {
+    final asked = _draft;
+    final found = await _withDirection(asked);
+    if (!ref.mounted) return;
+    final now = _draft;
+    if (now.stopId != asked.stopId ||
+        now.busNumber != asked.busNumber ||
+        now.freeText != asked.freeText) {
+      return;
+    }
+    _set(
+      now.copyWith(
+        patternId: found.patternId,
+        patternChoices: found.patternChoices,
+      ),
+    );
+  }
+
+  /// "Qaysi tomonga?": one of the draft's direction chips.
+  void setPattern(String id) => _set(_draft.copyWith(patternId: id));
 
   RouteDraft get _draft => state.requireValue;
 
@@ -58,8 +107,11 @@ class RouteWizardController extends AsyncNotifier<RouteDraft> {
         busNumber: stop.buses.contains(bus)
             ? bus
             : (stop.buses.length == 1 ? stop.buses.first : ''),
+        patternId: null,
+        patternChoices: const [],
       ),
     );
+    _resolveDirection();
   }
 
   void clearStop() => _set(
@@ -70,6 +122,8 @@ class RouteWizardController extends AsyncNotifier<RouteDraft> {
       stopBuses: const [],
       freeText: false,
       busNumber: '',
+      patternId: null,
+      patternChoices: const [],
     ),
   );
 
@@ -80,12 +134,24 @@ class RouteWizardController extends AsyncNotifier<RouteDraft> {
       stopTowards: null,
       stopBuses: const [],
       freeText: true,
+      patternId: null,
+      patternChoices: const [],
     ),
   );
 
   void setStopName(String name) => _set(_draft.copyWith(stopName: name));
 
-  void setBus(String bus) => _set(_draft.copyWith(busNumber: bus));
+  void setBus(String bus) {
+    if (bus == _draft.busNumber) return;
+    _set(
+      _draft.copyWith(
+        busNumber: bus,
+        patternId: null,
+        patternChoices: const [],
+      ),
+    );
+    _resolveDirection();
+  }
 
   void setWalk(int minutes) => _set(
     _draft.copyWith(

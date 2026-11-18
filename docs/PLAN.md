@@ -118,9 +118,23 @@ Everything a pilot needs is written down in `docs/RELEASE.md` (Uzbek); the open 
 - [ ] Test the signed release APK on the three Phase 3 phones
 - [x] Pilot guide (RELEASE §4–5): who, the Telegram group, update rule, an install text to paste (unknown sources, Play Protect, Xiaomi scan, permissions, battery guide)
 - [ ] Create the Telegram group and the feedback form (questions and metric formulas in RELEASE §6)
-- [x] Privacy note `docs/PRIVACY.md` (uz, ru). The release APK has no INTERNET permission
+- [x] Privacy note `docs/PRIVACY.md` (uz, ru). The release APK had no INTERNET permission until the map (2026-10-11); now only MapKit uses the network
 - [x] Android backup and phone-to-phone transfer leave out the plugin's list of scheduled reminders (SPEC §5): restored on a new phone it would hide that nothing is scheduled
 - [ ] Register in the Android Developer Console before Google's developer verification reaches all countries (2027; live in four countries since 2026-09-30). The free limited-distribution account covers 20 devices
+
+## Phase 8 — Crowd arrivals (SPEC §7 Route patterns, §10)
+
+Jahongir's choice (2026-11-17): users' "Avtobus oʻtdi" taps, shared, tell everyone further down the same bus line when it comes. Example: someone boards 87 at Beruniy towards Qoraqamish 2/4, taps once, and people waiting further along that direction see "87 passed Beruniy 2 min ago, at your stop in ~9 min". Pilot users should cluster on 2–3 buses, or no chain ever forms.
+
+- [x] A. Route patterns from OSM: the importer keeps each relation's ordered stops, `from`/`to`, segment metres and `duration`; coverage report; `--save` cache; `replacedIds`. Stops dataVersion 3 (2026-11-17): 1897 stops, 116 patterns for 60 bus numbers, 56 of them both ways, 104 with a trip duration. Only 16, 20, 52 and 84 have one direction. To check by hand: 93's relations have 11 km and 4.5 km gaps, and 2, 20, 30 and 32 call at a stop twice. 5 stop ids vanished with nothing in their place (Doʻstlik metro platforms, Janubiy vokzal, Ул. Баку): check the pilot users' stops
+- [x] A. App: `RoutePattern`, schema v7 (`route_patterns`, `stop_aliases`, `routes.pattern_id`, `taps.pattern_id`), `PatternRepository`, wizard "Qaysi tomonga?", taps carry the pattern
+- [x] B. Estimator in `lib/domain/live/`: travel model, factor learning, chains, ETA with σ, the fallback order, leave advice; simulation test and parameter sweep
+- [x] B. Ride recording in Diagnostika (tap per stop), kept as taps with source `ride`, in the report's CSV
+- [ ] B. Ride recording by GPS (foreground, with consent): the phone notes each stop it passes. Then ride 87 (or a pilot bus) end to end a few times and compare with the formula and OSM's `duration`
+- [ ] A. Show Jahongir the "Qaysi tomonga?" chips (no design for them)
+- [x] C. Seam: `CrowdFeed`, a local feed from the user's own taps ("usually"), `LiveArrivals` (in AppServices, not on Home yet)
+- [?] C. Backend: where it runs (Firebase or a server in Uzbekistan, see Later), consent toggle "Avtobus oʻtganini ulashish", PRIVACY.md first, Home shows live estimates
+- Sources: only our own data. Live data from Yandex, 2GIS or ATTO's apps is not used, not even to tune the formula
 
 ## Later (not MVP)
 
@@ -154,3 +168,8 @@ Everything a pilot needs is written down in `docs/RELEASE.md` (Uzbek); the open 
 - 2026-10-11: map polish at Jahongir's request: stops are bus-stop signs (22 dp `tile` squares with the bus glyph) instead of rings; the user is design 05's dot instead of MapKit's arrow; the map asks for location by itself once, on its first opening (settings schema v4, `locationAsked`), and opens where the user is.
 - 2026-10-11: MapKit used as little as possible: editing opens without the map ("Boshqa bekat" loads it), a 100 MB tile cache, Yandex's own POIs and transit stops hidden by a map style, map openings counted (settings schema v5) and shown in Diagnostika and its report. Checked on the emulator. Found on the way: two event-log lines written at the same moment could land on the same offset and one was lost; writes now queue.
 - 2026-10-11: reminder sounds at Jahongir's request: Telefon ovozi (default), Qoʻngʻiroqcha, Ding-dong, Signal, Arfa, picked in Settings with a ▶ preview; the app's four are synthesized by `tool/sounds/make_sounds.sh`. Each sound has its own channel pair; changing it reconciles and deletes the others (settings schema v6). Checked on the emulator: the channel carries the raw sound and a test reminder arrives on it. Also fixed: Settings', Routes' and the archive's bottom sheets opened under the tab bar, which covered their buttons; they now open above it.
+- 2026-11-17: Phase 8 parts A and B and the seam of C.
+  - Stops dataVersion 3 brings route patterns from OSM: each bus's stops in order, per direction. The wizard asks "Qaysi tomonga?" when a stop serves both ways, and taps carry the pattern (schema v7).
+  - The live formula is in `lib/domain/live/` (SPEC §10). A simulation decided it: the first version learned speeds from chains, which only link taps near the prior's prediction. A line 1.4× slower than the prior was learned as 1.0, and estimates came out 25 % early.
+  - Learning now takes the mode of all candidate pair ratios. In 200 simulated days, 81 % of estimates are within σ and 95 % within 2σ, phantoms are 2.6 %, and a bus due within 30 minutes is off by 4.7 minutes against 6.2 for the headway alone.
+  - Diagnostika records rides (a tap per stop). The backend for sharing waits for the hosting decision.

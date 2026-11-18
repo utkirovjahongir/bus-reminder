@@ -12,7 +12,7 @@ Read first: `docs/MVP-REJA.md` (product plan, Uzbek), `docs/DESIGN.md` (look and
 
 ## Status
 
-Phases 1, 2, 4 and 5 are built, the Yandex stop map included (step 1 of the wizard; `lib/features/route_wizard/stop_map/`, tested through a fake map via `stopMapBuilderProvider`); Phase 3 code is in and checked on an emulator. Package `uz.twivdev.vaqtida`, Dart package `vaqtida`. Layers: `lib/domain/` (pure Dart), `lib/data/` (drift, repositories), `lib/notifications/` (gateway, reconcile, trip actions), `lib/core/di/app_services.dart` (object graph), `lib/features/` (screens). Widget tests that pump the app use `appTest` (test/support/test_services.dart). Stops are imported from OpenStreetMap (Phase 6); release and pilot steps are in `docs/RELEASE.md`, the privacy note in `docs/PRIVACY.md`. Open, all on Jahongir's side: the Phase 3 phone tests (`docs/TEST-CHECKLIST.md`), the release keystore, pilot users and their stops.
+Phases 1, 2, 4 and 5 are built, the Yandex stop map included (step 1 of the wizard; `lib/features/route_wizard/stop_map/`, tested through a fake map via `stopMapBuilderProvider`); Phase 3 code is in and checked on an emulator. Package `uz.twivdev.vaqtida`, Dart package `vaqtida`. Layers: `lib/domain/` (pure Dart), `lib/data/` (drift, repositories), `lib/notifications/` (gateway, reconcile, trip actions), `lib/core/di/app_services.dart` (object graph), `lib/features/` (screens). Widget tests that pump the app use `appTest` (test/support/test_services.dart). Stops are imported from OpenStreetMap (Phase 6), with route patterns (each bus's stops in order per direction; stops dataVersion 3, schema v7). Phase 8 (crowd arrivals) has its formula in `lib/domain/live/` (pure Dart, proven by `tool/live/sim.dart` and `test/domain/live/simulation_test.dart`; SPEC §10), a local feed from the user's own taps and Diagnostika's ride recording; the backend that shares taps waits for a hosting decision. Release and pilot steps are in `docs/RELEASE.md`, the privacy note in `docs/PRIVACY.md`. Open, all on Jahongir's side: the Phase 3 phone tests (`docs/TEST-CHECKLIST.md`), the release keystore, pilot users and their stops.
 
 ## Toolchain (same machine as sfa-mobile)
 
@@ -46,7 +46,7 @@ Flutter, Android first (iOS later; it needs a Mac). Mirrors sfa-mobile so Jahong
 - **Notifications:** `flutter_local_notifications` with exact alarms (`SCHEDULE_EXACT_ALARM`; handle the Android 14+ permission flow and the "battery optimisation" hint). Reminders must fire with no network and with the app killed, and stay correct after reboot and after time/timezone changes (alarms are absolute instants restored by the plugin on boot; the app tops them up on every reconcile, see `docs/SPEC.md` §5). Never `USE_EXACT_ALARM`: Play restricts it to alarm-clock and calendar apps.
 - **Map:** `yandex_maps_mapkit_lite`, **map display and stop picking only**. Walking routes are in the paid MapKit tier: do not call routing APIs. MapKit is `Point(lat, lng)`; keep any `[lng, lat]` conversion in one mapper.
 - **Localization:** uz (template) and ru ARB files, `generate: true`. All UI copy is Uzbek Latin first; use `ʻ` (U+02BB) in oʻ/gʻ in user-facing strings.
-- **Backend:** none in the MVP. Stops ship as a bundled asset (`assets/stops_tashkent.json`). Firebase comes later, only when "bus passed" taps need to be shared.
+- **Backend:** none yet. Stops and route patterns ship as a bundled asset (`assets/stops_tashkent.json`). Sharing "bus passed" taps (Phase 8 C) needs one; where it runs (Firebase, or a server in Uzbekistan for the personal-data law) is undecided, so the app talks to a `CrowdFeed` interface (`lib/domain/live/crowd_feed.dart`).
 - **Time:** Asia/Tashkent, fixed +05:00. Days and weekdays are local.
 
 ## The core logic (get this exactly right; unit-test it)
@@ -67,7 +67,7 @@ remindAt = leaveAt − leadMinutes          (lead default 10, buffer default 2)
 ## Data rules
 
 - There is **no live bus data** yet. Yandex's Masstransit API is closed to third parties. **Never scrape Yandex, 2GIS or ATTO** — not as a prototype, not "temporarily".
-- Live data is being requested officially (Ministry of Transport, ATTO). Design the arrival-time source behind an interface (`ArrivalSource`) so a live feed can replace user-entered times without touching the reminder logic.
+- Live data is being requested officially (Ministry of Transport, ATTO). Design the arrival-time source behind an interface (`ArrivalSource`) so a live feed can replace user-entered times without touching the reminder logic. Crowd estimates are a separate `LiveEstimate` (SPEC §10) and never move alarms. They come only from data we collect ourselves: users' taps and our own ride recordings.
 - No accounts in the MVP: phone login on the design is optional ("Ro'yxatdan o'tmasdan boshlash" must work fully offline).
 
 ## Product decisions (settled; don't reopen unless the user does)

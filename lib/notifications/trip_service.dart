@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 
 import '../data/repositories/override_repository.dart';
+import '../data/repositories/pattern_repository.dart';
 import '../data/repositories/route_repository.dart';
 import '../data/repositories/tap_repository.dart';
 import '../domain/arrival/arrival_source.dart';
@@ -18,6 +19,7 @@ final class TripService {
     required this._routes,
     required this._overrides,
     required this._taps,
+    this._patterns,
     required this._scheduler,
     this._arrivals = const UserEnteredArrivalSource(),
     Clock? clock,
@@ -26,6 +28,10 @@ final class TripService {
   final RouteRepository _routes;
   final OverrideRepository _overrides;
   final TapRepository _taps;
+
+  /// Finds a pattern for routes saved without one; null in tests that
+  /// don't care.
+  final PatternRepository? _patterns;
   final ReminderScheduler _scheduler;
   final ArrivalSource _arrivals;
   final Clock _clock;
@@ -48,7 +54,9 @@ final class TripService {
   Future<void> left(Occurrence trip, {required TapSource source}) async {
     final now = _clock.now();
     await _overrides.save(markLeft(trip, now));
-    await _taps.add(_tap(trip, TapKind.left, now, source));
+    await _taps.add(
+      _tap(trip, TapKind.left, now, source, await _patternOf(trip)),
+    );
     await _scheduler.reconcile('chiqdim');
   }
 
@@ -66,20 +74,34 @@ final class TripService {
     );
   }
 
-  /// Avtobus oʻtdi: only recorded, with the time the user expected.
-  Future<void> busPassed(Occurrence trip, {required TapSource source}) =>
-      _taps.add(_tap(trip, TapKind.busPassed, _clock.now(), source));
+  /// Avtobus oʻtdi: recorded with the time the user expected and the
+  /// route's pattern, so it can become a crowd sighting (docs/SPEC.md §10).
+  Future<void> busPassed(Occurrence trip, {required TapSource source}) async {
+    final now = _clock.now();
+    await _taps.add(
+      _tap(trip, TapKind.busPassed, now, source, await _patternOf(trip)),
+    );
+  }
 
-  static Tap _tap(Occurrence trip, TapKind kind, DateTime at, TapSource s) =>
-      Tap(
-        kind: kind,
-        at: at.toUtc(),
-        routeId: trip.route.id,
-        serviceDate: trip.serviceDate,
-        stopId: trip.route.stopId,
-        stopName: trip.route.stopName,
-        busNumber: trip.route.busNumber,
-        scheduledBusAt: trip.busAt,
-        source: s,
-      );
+  Future<String?> _patternOf(Occurrence trip) async =>
+      trip.route.patternId ?? (await _patterns?.forRoute(trip.route))?.id;
+
+  static Tap _tap(
+    Occurrence trip,
+    TapKind kind,
+    DateTime at,
+    TapSource s,
+    String? patternId,
+  ) => Tap(
+    kind: kind,
+    at: at.toUtc(),
+    routeId: trip.route.id,
+    serviceDate: trip.serviceDate,
+    stopId: trip.route.stopId,
+    patternId: patternId,
+    stopName: trip.route.stopName,
+    busNumber: trip.route.busNumber,
+    scheduledBusAt: trip.busAt,
+    source: s,
+  );
 }

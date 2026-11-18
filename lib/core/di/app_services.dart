@@ -1,7 +1,10 @@
 import 'package:clock/clock.dart';
 
 import '../../data/db/app_database.dart';
+import '../../data/live/live_arrivals.dart';
+import '../../data/live/local_tap_feed.dart';
 import '../../data/repositories/override_repository.dart';
+import '../../data/repositories/pattern_repository.dart';
 import '../../data/repositories/route_repository.dart';
 import '../../data/repositories/stop_repository.dart';
 import '../../data/repositories/tap_repository.dart';
@@ -27,6 +30,7 @@ final class AppServices {
     final routes = RouteRepository(db);
     final overrides = OverrideRepository(db);
     final taps = TapRepository(db);
+    final patterns = PatternRepository(db);
     final scheduler = ReminderScheduler(
       routes: routes,
       overrides: overrides,
@@ -41,6 +45,7 @@ final class AppServices {
       routes: routes,
       overrides: overrides,
       taps: taps,
+      patterns: patterns,
       scheduler: scheduler,
       clock: clock,
     );
@@ -53,6 +58,11 @@ final class AppServices {
       overrides: overrides,
       taps: taps,
       stops: StopRepository(db, settings),
+      patterns: patterns,
+      arrivals: LiveArrivals(
+        patterns: patterns,
+        feed: LocalTapFeed(taps, dataVersion: settings.stopsDataVersion),
+      ),
       scheduler: scheduler,
       trips: trips,
       responder: NotificationResponder(
@@ -78,6 +88,8 @@ final class AppServices {
     required this.overrides,
     required this.taps,
     required this.stops,
+    required this.patterns,
+    required this.arrivals,
     required this.scheduler,
     required this.trips,
     required this.responder,
@@ -91,6 +103,8 @@ final class AppServices {
   final OverrideRepository overrides;
   final TapRepository taps;
   final StopRepository stops;
+  final PatternRepository patterns;
+  final LiveArrivals arrivals;
   final ReminderScheduler scheduler;
   final TripService trips;
   final NotificationResponder responder;

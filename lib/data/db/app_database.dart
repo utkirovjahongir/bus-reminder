@@ -7,7 +7,17 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Routes, Stops, OccurrenceOverrides, Taps, Settings])
+@DriftDatabase(
+  tables: [
+    Routes,
+    Stops,
+    OccurrenceOverrides,
+    Taps,
+    Settings,
+    RoutePatterns,
+    StopAliases,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -24,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   /// (`dart run drift_dev make-migrations`; CLAUDE.md: real migrations
   /// from day one).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +59,14 @@ class AppDatabase extends _$AppDatabase {
       // v6: the reminder sound.
       from5To6: (m, schema) async {
         await m.addColumn(schema.settings, schema.settings.reminderSound);
+      },
+      // v7: route patterns, replaced stop ids, and each route's and tap's
+      // pattern (docs/SPEC.md §7, §10).
+      from6To7: (m, schema) async {
+        await m.createTable(schema.routePatterns);
+        await m.createTable(schema.stopAliases);
+        await m.addColumn(schema.routes, schema.routes.patternId);
+        await m.addColumn(schema.taps, schema.taps.patternId);
       },
     ),
     beforeOpen: (details) async {

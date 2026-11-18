@@ -87,6 +87,45 @@ void main() {
       expect(asset.stops, isEmpty);
     });
 
+    const twoStops = '''
+      {"id": "osm:n1", "name": {"uz": "A", "ru": "A"}, "lat": 41.3,
+       "lng": 69.2, "buses": ["87"]},
+      {"id": "osm:n2", "name": {"uz": "B", "ru": "B"}, "lat": 41.31,
+       "lng": 69.2, "buses": ["87"]}''';
+
+    test('reads patterns and replaced ids', () {
+      final asset = StopsAsset.parse('''
+        {"dataVersion": 3, "stops": [$twoStops],
+         "patterns": [{"id": "osm:r9", "ref": "87",
+           "from": {"uz": "A", "ru": "А"}, "to": {"uz": "B", "ru": "Б"},
+           "stops": ["osm:n1", "osm:n2"], "metres": [1450], "durationMin": 52}],
+         "replacedIds": {"osm:n0": "osm:n1"}}
+      ''');
+      final p = asset.patterns.single;
+      expect((p.ref, p.to('ru'), p.durationMin), ('87', 'Б', 52));
+      expect(p.stopIds, ['osm:n1', 'osm:n2']);
+      expect(p.totalMetres, 1450);
+      expect(asset.replacedIds, {'osm:n0': 'osm:n1'});
+    });
+
+    test('a pattern must call at known stops, one length per gap', () {
+      for (final bad in [
+        '"stops": ["osm:n1", "osm:n404"], "metres": [100]',
+        '"stops": ["osm:n1", "osm:n2"], "metres": []',
+        '"stops": ["osm:n1"], "metres": []',
+      ]) {
+        final json =
+            '{"dataVersion": 3, "stops": [$twoStops], "patterns": [{'
+            '"id": "osm:r9", "ref": "87", "from": {"uz": "A", "ru": "A"}, '
+            '"to": {"uz": "B", "ru": "B"}, $bad}]}';
+        expect(
+          () => StopsAsset.parse(json),
+          throwsFormatException,
+          reason: bad,
+        );
+      }
+    });
+
     test('a bad shape fails loudly', () {
       for (final bad in [
         '[]',

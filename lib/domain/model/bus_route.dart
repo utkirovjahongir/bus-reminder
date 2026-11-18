@@ -10,6 +10,7 @@ final class BusRoute {
     required this.stopName,
     this.stopTowards,
     required this.busNumber,
+    this.patternId,
     required this.busTime,
     required this.walkMin,
     required this.bufferMin,
@@ -30,6 +31,10 @@ final class BusRoute {
   final String stopName;
   final String? stopTowards;
   final String busNumber;
+
+  /// The bus in one direction at this stop (docs/SPEC.md §7, Route
+  /// patterns); null for free text or when the stops data has none.
+  final String? patternId;
 
   /// Minutes after Tashkent midnight, 0–1439.
   final int busTime;

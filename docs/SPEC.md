@@ -27,6 +27,7 @@ The Dart class is `BusRoute` (Flutter already has a `Route`). Limits live in `Ro
 | `stopName` | copy of the stop name, required (a stops-data update never breaks a saved route) |
 | `stopTowards` | nullable copy of the stop's direction ("Chorsu tomon") |
 | `busNumber` | string, required (`51`, `17T`) |
+| `patternId` | nullable (schema v7): the route pattern, i.e. this bus in one direction (§7). Null for free text or when the stops data has no pattern for this bus at this stop |
 | `busTime` | 0–1439 |
 | `walkMin` | 1–60 |
 | `bufferMin` | 0–15, default from settings (2) |
@@ -49,7 +50,7 @@ Per-occurrence changes, key `(routeId, serviceDate)`: `leftAt` (Chiqdim), `busSh
 
 ### Tap
 
-`id`, `kind` (`busPassed` | `left`), `at` (UTC), `routeId?`, `serviceDate?`, `stopId?`, `stopName`, `busNumber`, `scheduledBusAt?`, `source` (`home` | `notification`). Kept locally; exported as CSV from Diagnostika. This is the seed of crowd data.
+`id`, `kind` (`busPassed` | `left`), `at` (UTC), `routeId?`, `serviceDate?`, `stopId?`, `patternId?` (schema v7), `stopName`, `busNumber`, `scheduledBusAt?`, `source` (`home` | `notification`). Kept locally; exported as CSV from Diagnostika. This is the seed of crowd data (§10). Crowd code reads only `at`, `stopId` and `patternId`: the Home button can attribute a late bus to the next trip's `serviceDate`.
 
 ### Settings (one row)
 
@@ -193,7 +194,19 @@ After `busAt` the hero moves to the next occurrence. Skipped occurrences are nev
       "lng": 69.22,
       "buses": ["51", "67"]
     }
-  ]
+  ],
+  "patterns": [
+    {
+      "id": "osm:r1234567",
+      "ref": "51",
+      "from": { "uz": "Chorsu", "ru": "Чорсу" },
+      "to": { "uz": "Sergeli", "ru": "Сергели" },
+      "stops": ["osm:n123456789", "osm:w234567"],
+      "metres": [540],
+      "durationMin": 55
+    }
+  ],
+  "replacedIds": { "osm:n900": "osm:n901" }
 }
 ```
 
@@ -203,6 +216,22 @@ After `busAt` the hero moves to the next occurrence. Skipped occurrences are nev
 - Search normalisation: lowercase; `'` `’` `` ` `` `ʻ` `ʼ` folded into one form; Cyrillic transliterated to Latin, so "новза" and "novza" both find Novza; prefix match on any word.
 - Free-text fallback ("Roʻyxatda yoʻq"): `stopId` null, `stopName` and `busNumber` as typed.
 - Built by `tool/stops/import_osm.dart` from OSM bus routes: a stop position followed by its platform counts as the platform (where people stand); a route that lists only the stop position joins the platform another route paired with it; unnamed stops are dropped; `towards` is the most common `to` of the routes calling there (ties: first by name); bus refs are upper-case Latin ("9Т" → "9T"); Uzbek names get ʻ after o/g and ʼ elsewhere. `tool/stops/overrides.json` (`remove`, `set`, `add`) is applied last.
+
+### Route patterns (dataVersion 3, schema v7)
+
+A pattern is one bus in one direction: the stops it calls at, in order. Live arrivals (§10) need the order.
+
+- **Import:** one pattern per OSM `route=bus` relation with a `ref`. Its stops are the relation's stop and platform members in order, with the same pairing as the stops list. Members whose stop is not in the list (unnamed, removed by an override) are skipped. A stop repeated next to itself counts once. A relation with fewer than 2 stops gives no pattern. `overrides.remove` may also name patterns (`osm:r…`). The stops list stays exactly what it would be without patterns.
+- **Fields:**
+  - `from` / `to`: the relation's tags (Uzbek through the same spelling fixes as stop names), else the first / last stop's name.
+  - `metres[k]`: straight line from stop k to stop k+1 × 1.3 (a detour factor), rounded. Road geometry may replace it later.
+  - `durationMin`: the relation's `duration` tag (`MM`, `HH:MM` or `HH:MM:SS`), absent when missing.
+- **Replaced ids:** when a re-import loses a stop id, a new stop with the same Uzbek name within 60 m is its replacement. `replacedIds` keeps every such pair across versions, and the app follows it when it looks up a saved route's stop.
+- **A route's pattern:**
+  - The candidates are the patterns of the route's bus that call at its stop. A pattern whose only call there is its last stop is not one: nobody boards at the terminus to ride on.
+  - Same-direction variants (same `to`) count as one choice; the one with the most stops wins.
+  - One choice: picked silently. Two or more: the wizard asks "Qaysi tomonga?" with chips "<to> tomon". None: `patternId` stays null and everything works as before.
+  - Seeding never rewrites routes. If a saved `patternId` is missing from a newer data version, the route's pattern is found again the same way whenever it is read.
 
 ### Map (step 05)
 
@@ -244,3 +273,49 @@ The OSMF guidelines want the credit visible where the data is shown, without a t
 - Uzbek nouns after numbers stay singular ("8 daqiqa"); Russian uses ICU plurals (минута / минуты / минут).
 - Dates use our own formatter in both languages ("Juma, 9-oktabr", "Пятница, 9 октября"; `lib/core/time/date_text.dart`): plain Dart with no `intl` date-symbol setup, so the notification isolate can use it.
 - Fonts: Golos Text has no ʻ glyph of its own; the bundled cut adds one (`tool/fonts/make_fonts.py`). Never swap in fonts downloaded straight from Google Fonts.
+
+## 10. Live arrivals (Phase 8, 2026-11-17)
+
+When will the next bus of a route reach the user's stop, from "Avtobus oʻtdi" taps shared by users (crowd) and our own ride recordings. The code is pure Dart in `lib/domain/live/`, so a server can run the same code. Every number below lives in `LiveParams` and is tuned by the simulation.
+
+- **Sources:** only data we collect ourselves: users' taps and our own ride recordings. Never live data from Yandex, 2GIS or ATTO, not even to tune the formula.
+- **Sighting:** a bus of pattern P seen at stop index i at time t (UTC), with a weight: 1.0 when the phone said it was near the stop, 0.6 when unknown. On the wire a sighting carries `stopId` and `dataVersion`, never an index. The index is looked up in the pattern; on a loop, the first call that is not the terminus.
+- **Time bins:** by Tashkent time of departure from stop i: 05–07, 07–10, 10–16, 16–20, 20–05; day type weekday or weekend (open for a Saturday type if data asks for one).
+- **Travel time:** the sum over the segments from i to j of metres ÷ v(bin) × f(P, bin), in minutes. Each segment uses the bin the bus is in when it starts that segment, so a bus leaving at 06:55 slows down when the peak begins.
+  - v: 13 km/h in the peaks (07–10, 16–20), 17 km/h midday, 20 km/h early and late. A pattern with a `durationMin` runs at its own speed (total metres ÷ duration) scaled by the same peak/midday ratio; an own speed outside 6–40 km/h is a mapping error and ignored.
+  - f is learned, 1 when nothing is known, and recomputed from scratch from the last 28 days on every call (stateless, order-free).
+    - Every pair of sightings that could be one bus gives a ratio r = time taken ÷ prior time. To count, the later sighting is further along the pattern, the pair is at most 60 minutes apart, the prior time is 6–40 minutes, and r is within [0.5, 2.5]. Short pairs are left out because a tap a minute off ruins a short ratio.
+    - Pairs of one bus agree, while pairs of two different buses scatter. So f is the mode of the ratios' weighted density in log space (Gaussian kernel, width 0.12), per bin, from at least 8 pairs.
+    - Chains are not used for learning. They link only sightings near the prior's prediction, which kept a slow line looking like the prior: in the simulation, a chain-based EWMA learned 1.0 for a line 1.4× slower.
+- **Chains (one chain = one bus):**
+  - Sightings of the last 90 minutes on a pattern, in time order.
+  - Taps at one stop within 3 minutes are one sighting at their weighted mean time.
+  - A sighting at stop k joins the chain whose last sighting (i, t), with i < k, fits best: the smallest |t_k − (t + T(i→k))| ÷ tol, where tol = 2 + 0.25·T(i→k) minutes and T(i→k) ≤ 40 minutes. Nothing fits: a new chain.
+- **ETA at stop j:**
+  - Each sighting m of a chain, at stop i_m < j, predicts t_m + T(i_m→j) with σ_m = 1 + 0.2·T(i_m→j).
+  - The predictions combine weighted by w_m ÷ σ_m²: σ = 1 ÷ √Σ(w_m ÷ σ_m²), at least 1 minute.
+  - A chain whose last sighting is at or after j has passed. So has one whose ETA is before now − 1 minute, or whose newest sighting is older than 60 minutes.
+  - Confidence: high when the chain's weight is at least 1.6 and it is under 20 minutes old; medium from weight 1.0; else low.
+- **Fallback order** (each estimate says its kind):
+  1. **live**: a chain heading to j.
+  2. **usually**: past sightings at j (or projected to j) on the same day type over 28 days, clustered by clock time within ±5 minutes. Kept only when a cluster spans 3 or more days and its gap to the neighbouring clusters is more than twice its spread. A frequent bus fails this and falls to headway, which is right for it.
+  3. **headway**: the route's `intervalMin`; else the lower quartile of gaps of 4 minutes or more between passes at j in that bin, with at least 10 gaps. Sparse taps miss buses, so raw gaps are multiples of the headway. A time ("last pass + n·H") only when the last pass is less than 2H ago; otherwise just "every ~H minutes".
+  4. **entered**: the route's own bus time (today's behaviour).
+- **Leave advice:**
+  - leaveAt = ETA − k·σ − walk − buffer. k is 1.0 when the headway is 12 minutes or more and 0.5 at 8 minutes or less: missing a bus costs a wait of H. The buffer is already a margin, and the two add up.
+  - When leaveAt is already past, advise the next bus the user can still catch. The estimator returns the upcoming buses in order, not one.
+- **Live estimates never move alarms.** Alarms are planned ahead and must fire offline with the app killed (§5). Home may show a live estimate next to today's trip (Phase 8 part C); `ArrivalSource` stays the planning source.
+- **Simulation (the evidence for the numbers):**
+  - Setup: 200 seeded days; buses every 10–15 minutes with noisy speeds; 1–3 users tapping sparsely; 3 % bogus taps.
+  - It must show:
+    - error within σ in at least 65 % of live estimates and within 2σ in at least 92 %;
+    - phantom buses (built on a bogus tap) at most 5 %;
+    - for a bus due within 30 minutes, a smaller mean error than the headway alone gives for the next bus.
+  - `tool/live/simulate.dart` sweeps the parameters.
+  - **Chosen 2026-11-17** (`LiveParams` defaults, 200 days, seed 1): within σ 81 %, within 2σ 95 %, phantoms 2.6 %, mean error 4.7 minutes for a bus due within 30 minutes against 6.2 for the headway; seeds 2–4 within σ 72–78 % and within 2σ 94–96 %.
+    - Without learning, only 35 % fall within σ: learning matters most.
+    - σ = 1 + 0.2·T is a little wide (a normal error would give 68 %), which errs on the side of leaving early.
+    - The made-up line is harder than most real ones: 30 stops, ±30 % noise per segment, taps up to 45 s late.
+- **Ride recording (Diagnostika → Yoʻl yozish):**
+  - The user picks one of their routes that has a pattern, then taps "Shu yerda" at each stop as the bus passes; GPS comes later.
+  - Each press is an "Avtobus oʻtdi" tap with source `ride`, the route's pattern and that stop. So it stays on the phone, feeds learning and "usually", and goes into the report's taps CSV (which now has a `pattern_id` column).

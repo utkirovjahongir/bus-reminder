@@ -6,6 +6,10 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:vaqtida/domain/model/bus_ref.dart';
+
+export 'package:vaqtida/domain/model/bus_ref.dart';
+
 /// Roles a route member has when it is where the bus stops.
 const _stopRoles = {'stop', 'stop_entry_only', 'stop_exit_only'};
 const _platformRoles = {
@@ -73,11 +77,14 @@ Json buildStops(
   }
 
   // Pass 1: walk each route; a stop followed by its platform counts as the
-  // platform (where people stand), and remembers the pair.
+  // platform (where people stand), and remembers the pair. Each route's
+  // calls are kept in order for its pattern (docs/SPEC.md §7, Route
+  // patterns); a lone stop position is resolved after pass 2.
   final places = <String, _Place>{};
   final stopToPlatform = <String, String>{};
   final platformToStop = <String, String>{};
   final stopOnly = <(String, String, (String, String?)?)>[];
+  final calls = <Json, List<(String, bool)>>{};
   for (final route in routes) {
     final tags = route['tags'] as Map<String, String>;
     final ref = normalizeBusRef(tags['ref']!);
@@ -85,6 +92,7 @@ Json buildStops(
     final toUz = toUzRaw == null ? null : uzLatin(toUzRaw);
     final vote = toUz == null ? null : (toUz, tags['to:ru']);
     final members = ((route['members'] as List?) ?? const []).cast<Json>();
+    final sequence = calls[route] = [];
     for (var i = 0; i < members.length; i++) {
       final m = members[i];
       final role = m['role'] as String? ?? '';
@@ -102,12 +110,15 @@ Json buildStops(
           stopToPlatform[key] = nextKey;
           platformToStop[nextKey] = key;
           _serve(places, nextKey, ref, vote);
+          sequence.add((nextKey, false));
           i++; // the platform is handled
         } else {
           stopOnly.add((key, ref, vote));
+          sequence.add((key, true));
         }
       } else if (_platformRoles.contains(role)) {
         _serve(places, key, ref, vote);
+        sequence.add((key, false));
       }
     }
   }
@@ -147,13 +158,173 @@ Json buildStops(
 
   _dropDoubles(stops);
   _applyOverrides(stops, overrides);
+  final removed = {
+    for (final id in (overrides['remove'] as List? ?? const []).cast<String>())
+      id,
+  };
+  final patterns = <Json>[
+    for (final MapEntry(key: route, value: sequence) in calls.entries)
+      if (!removed.contains('osm:r${route['id']}'))
+        ?_pattern(route, [
+          for (final (key, lone) in sequence)
+            'osm:${lone ? stopToPlatform[key] ?? key : key}',
+        ], stops),
+  ]..sort(_comparePatterns);
   final sorted = stops.keys.toList()..sort();
   return {
     'dataVersion': dataVersion,
     'generatedAt': generatedAt,
     'license': 'ODbL-1.0, © OpenStreetMap contributors',
     'stops': [for (final id in sorted) stops[id]],
+    'patterns': patterns,
   };
+}
+
+/// Straight lines are shorter than roads; this stretches them.
+const detourFactor = 1.3;
+
+/// One route relation as a pattern: its stops in order, only those in the
+/// stops list, a stop repeated next to itself once. Null with fewer than 2.
+Json? _pattern(Json route, List<String> ids, Map<String, Json> stops) {
+  final order = <String>[];
+  for (final id in ids) {
+    if (!stops.containsKey(id)) continue;
+    if (order.isNotEmpty && order.last == id) continue;
+    order.add(id);
+  }
+  if (order.length < 2) return null;
+  final tags = route['tags'] as Map<String, String>;
+  Json end(String side, Json stop) {
+    final raw = tags['$side:uz'] ?? tags[side];
+    final name = stop['name']! as Map;
+    return {
+      'uz': raw == null ? name['uz'] : uzLatin(raw.trim()),
+      'ru': (tags['$side:ru'] ?? tags[side])?.trim() ?? name['ru'],
+    };
+  }
+
+  final duration = parseDurationMinutes(tags['duration']);
+  return {
+    'id': 'osm:r${route['id']}',
+    'ref': normalizeBusRef(tags['ref']!),
+    'from': end('from', stops[order.first]!),
+    'to': end('to', stops[order.last]!),
+    'stops': order,
+    'metres': [
+      for (var k = 0; k + 1 < order.length; k++)
+        (_metres(stops[order[k]]!, stops[order[k + 1]]!) * detourFactor)
+            .round(),
+    ],
+    'durationMin': ?duration,
+  };
+}
+
+int _comparePatterns(Json a, Json b) {
+  final byRef = compareBusNumbers(a['ref']! as String, b['ref']! as String);
+  return byRef != 0 ? byRef : (a['id']! as String).compareTo(b['id']! as String);
+}
+
+/// OSM's `duration`: `MM`, `HH:MM` or `HH:MM:SS`, in whole minutes; null
+/// for anything else.
+int? parseDurationMinutes(String? raw) {
+  final m = RegExp(r'^\s*(\d+)(?::(\d{1,2}))?(?::(\d{1,2}))?\s*$')
+      .firstMatch(raw ?? '');
+  if (m == null) return null;
+  final parts = [m[1], m[2], m[3]].whereType<String>().map(int.parse).toList();
+  final minutes = switch (parts) {
+    [final mm] => mm.toDouble(),
+    [final hh, final mm] => hh * 60.0 + mm,
+    [final hh, final mm, final ss] => hh * 60.0 + mm + ss / 60,
+    _ => null,
+  };
+  return minutes == null || minutes <= 0 ? null : minutes.round();
+}
+
+/// How close a new stop must be to a lost one, with the same Uzbek name, to
+/// be its replacement (docs/SPEC.md §7, Replaced ids).
+const replacedRadiusMetres = 60.0;
+
+/// [asset] with `replacedIds`: every stop id of [previous] that is gone,
+/// mapped to a new stop of the same Uzbek name within
+/// [replacedRadiusMetres], plus [previous]'s own pairs carried forward.
+/// Also returns the lost ids nothing replaced, for the import's report.
+(Json, List<Json>) withReplacedIds(Json asset, Json? previous) {
+  final now = {
+    for (final s in (asset['stops']! as List).cast<Json>())
+      s['id']! as String: s,
+  };
+  final replaced = <String, String>{};
+  final lost = <Json>[];
+  final oldStops = (previous?['stops'] as List? ?? const []).cast<Json>();
+  for (final old in oldStops) {
+    final id = old['id']! as String;
+    if (now.containsKey(id)) continue;
+    Json? best;
+    var bestMetres = double.infinity;
+    for (final s in now.values) {
+      if (_uzName(s) != _uzName(old)) continue;
+      final d = _metres(s, old);
+      if (d <= replacedRadiusMetres && d < bestMetres) (best, bestMetres) = (s, d);
+    }
+    if (best == null) {
+      lost.add(old);
+    } else {
+      replaced[id] = best['id']! as String;
+    }
+  }
+  final carried = (previous?['replacedIds'] as Map? ?? const {})
+      .cast<String, String>();
+  for (final MapEntry(key: from, value: to) in carried.entries) {
+    if (now.containsKey(from)) continue; // the id came back
+    final target = now.containsKey(to) ? to : replaced[to];
+    if (target != null) replaced.putIfAbsent(from, () => target);
+  }
+  final keys = replaced.keys.toList()..sort();
+  return ({...asset, 'replacedIds': {for (final k in keys) k: replaced[k]}}, lost);
+}
+
+/// What the import found, one line per fact (docs/PLAN.md Phase 8).
+List<String> patternCoverage(Json asset, {int relations = 0}) {
+  final stops = (asset['stops']! as List).cast<Json>();
+  final patterns = (asset['patterns'] as List? ?? const []).cast<Json>();
+  final towards = <String, Set<String>>{};
+  final inPattern = <String>{};
+  final suspects = <String>[];
+  for (final p in patterns) {
+    final ref = p['ref']! as String;
+    towards.putIfAbsent(ref, () => {}).add((p['to']! as Map)['uz'] as String);
+    final ids = (p['stops']! as List).cast<String>();
+    inPattern.addAll(ids);
+    final metres = (p['metres']! as List).cast<int>();
+    final longest =
+        metres.fold<int>(0, (a, b) => a > b ? a : b) / detourFactor;
+    final loop = ids.toSet().length < ids.length;
+    if (longest > 2500 || loop) {
+      suspects.add(
+        '${p['id']} ($ref): ${[if (longest > 2500) 'a ${(longest / 1000).toStringAsFixed(1)} km gap', if (loop) 'a stop called twice'].join(', ')}',
+      );
+    }
+  }
+  final oneWay = [
+    for (final e in towards.entries)
+      if (e.value.length < 2) e.key,
+  ]..sort(compareBusNumbers);
+  final served = stops.where((s) => (s['buses']! as List).isNotEmpty);
+  return [
+    'route relations with a ref: $relations, patterns: ${patterns.length}',
+    'bus numbers: ${towards.length}, in both directions: '
+        '${towards.length - oneWay.length}',
+    if (oneWay.isNotEmpty) 'one direction only: ${oneWay.join(', ')}',
+    'patterns with 8+ stops: '
+        '${patterns.where((p) => (p['stops']! as List).length >= 8).length}',
+    'patterns with a duration: '
+        '${patterns.where((p) => p['durationMin'] != null).length}',
+    'served stops in no pattern: '
+        '${served.where((s) => !inPattern.contains(s['id'])).length}',
+    'stops with no buses: ${stops.length - served.length}',
+    if (suspects.isNotEmpty) 'check by hand:',
+    for (final s in suspects) '  $s',
+  ];
 }
 
 void _serve(
@@ -225,19 +396,6 @@ double _metres(Json a, Json b) {
 /// About 1 m: plenty for a stop, and a smaller file.
 double _round(double v) => (v * 100000).round() / 100000;
 
-/// "2" < "10" < "17T" < "51" (numbers by value, then the suffix).
-int compareBusNumbers(String a, String b) {
-  final ma = RegExp(r'^(\d+)(.*)$').firstMatch(a);
-  final mb = RegExp(r'^(\d+)(.*)$').firstMatch(b);
-  if (ma != null && mb != null) {
-    final byNumber = int.parse(ma[1]!).compareTo(int.parse(mb[1]!));
-    return byNumber != 0 ? byNumber : ma[2]!.compareTo(mb[2]!);
-  }
-  if (ma != null) return -1;
-  if (mb != null) return 1;
-  return a.compareTo(b);
-}
-
 /// `tool/stops/overrides.json`: hand fixes that survive a re-import.
 /// `{"remove": [id], "set": {id: {field: value}}, "add": [stop]}`.
 void _applyOverrides(Map<String, Json> stops, Json overrides) {
@@ -257,15 +415,12 @@ void _applyOverrides(Map<String, Json> stops, Json overrides) {
   }
 }
 
-/// Cyrillic letters that look Latin, as mappers mix them in refs ("9Т").
+/// Cyrillic capitals that look Latin, for names; bus refs use
+/// [normalizeBusRef].
 const _lookalikes = {
   'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', //
   'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X', 'У': 'Y',
 };
-
-/// "9т" / "9Т" → "9T": one spelling per bus, in Latin capitals.
-String normalizeBusRef(String ref) =>
-    ref.trim().toUpperCase().split('').map((c) => _lookalikes[c] ?? c).join();
 
 /// An Uzbek Latin name as the app shows it: [uzApostrophes], Cyrillic
 /// look-alikes inside a Latin name ("Sergeli-6А" → "6A"), and words mappers

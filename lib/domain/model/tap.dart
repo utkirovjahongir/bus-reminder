@@ -8,7 +8,14 @@ enum TapKind {
   left,
 }
 
-enum TapSource { home, notification }
+enum TapSource {
+  home,
+  notification,
+
+  /// Diagnostika's ride recording: one tap per stop from the bus itself
+  /// (docs/SPEC.md §10).
+  ride,
+}
 
 /// One "Avtobus oʻtdi" or "Chiqdim" press, kept on the phone: the seed of
 /// crowd data later (docs/SPEC.md §2).
@@ -20,6 +27,7 @@ final class Tap {
     this.routeId,
     this.serviceDate,
     this.stopId,
+    this.patternId,
     required this.stopName,
     required this.busNumber,
     this.scheduledBusAt,
@@ -35,6 +43,10 @@ final class Tap {
   final int? routeId;
   final LocalDate? serviceDate;
   final String? stopId;
+
+  /// The route's pattern at the time, so the tap can become a crowd
+  /// sighting (docs/SPEC.md §10).
+  final String? patternId;
   final String stopName;
   final String busNumber;
 

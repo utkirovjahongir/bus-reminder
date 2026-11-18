@@ -14,6 +14,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -278,6 +279,136 @@ void main() {
       createItems: (batch, oldDb) => batch.insert(oldDb.settings, before),
       validateItems: (newDb) async {
         expect(await newDb.select(newDb.settings).get(), [after]);
+      },
+    );
+  });
+  test('v6 → v7 keeps routes, taps and stops; no patterns yet', () async {
+    const created = '2026-11-17T02:00:00.000Z';
+    const route = v6.RoutesData(
+      id: 1,
+      name: 'Ishga',
+      stopId: 'osm:n2',
+      stopName: 'Beruniy',
+      stopTowards: 'Qoraqamish tomon',
+      busNumber: '87',
+      busTime: 490,
+      walkMin: 7,
+      bufferMin: 2,
+      leadMin: 10,
+      intervalMin: 12,
+      recurrence: 'weekdays',
+      paused: 0,
+      createdAt: created,
+      updatedAt: created,
+    );
+    const typed = v6.RoutesData(
+      id: 2,
+      name: 'Bozorga',
+      stopName: 'Uyim oldi',
+      busNumber: '51',
+      busTime: 600,
+      walkMin: 3,
+      bufferMin: 0,
+      leadMin: 5,
+      recurrence: 'once:2026-11-20',
+      paused: 0,
+      createdAt: created,
+      updatedAt: created,
+    );
+    const tap = v6.TapsData(
+      id: 1,
+      kind: 'busPassed',
+      at: '2026-11-17T03:12:00.000Z',
+      routeId: 1,
+      serviceDate: '2026-11-17',
+      stopId: 'osm:n2',
+      stopName: 'Beruniy',
+      busNumber: '87',
+      scheduledBusAt: '2026-11-17T03:10:00.000Z',
+      source: 'home',
+    );
+    const stop = v6.StopsData(
+      id: 'osm:n2',
+      nameUz: 'Beruniy',
+      nameRu: 'Беруни',
+      lat: 41.34,
+      lng: 69.21,
+      buses: '87',
+      searchKey: ' beruniy',
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.routes, [route, typed]);
+        batch.insert(oldDb.taps, tap);
+        batch.insert(oldDb.stops, stop);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.routes).get(), [
+          const v7.RoutesData(
+            id: 1,
+            name: 'Ishga',
+            stopId: 'osm:n2',
+            stopName: 'Beruniy',
+            stopTowards: 'Qoraqamish tomon',
+            busNumber: '87',
+            busTime: 490,
+            walkMin: 7,
+            bufferMin: 2,
+            leadMin: 10,
+            intervalMin: 12,
+            recurrence: 'weekdays',
+            paused: 0,
+            createdAt: created,
+            updatedAt: created,
+          ),
+          const v7.RoutesData(
+            id: 2,
+            name: 'Bozorga',
+            stopName: 'Uyim oldi',
+            busNumber: '51',
+            busTime: 600,
+            walkMin: 3,
+            bufferMin: 0,
+            leadMin: 5,
+            recurrence: 'once:2026-11-20',
+            paused: 0,
+            createdAt: created,
+            updatedAt: created,
+          ),
+        ]);
+        expect(await newDb.select(newDb.taps).get(), [
+          const v7.TapsData(
+            id: 1,
+            kind: 'busPassed',
+            at: '2026-11-17T03:12:00.000Z',
+            routeId: 1,
+            serviceDate: '2026-11-17',
+            stopId: 'osm:n2',
+            stopName: 'Beruniy',
+            busNumber: '87',
+            scheduledBusAt: '2026-11-17T03:10:00.000Z',
+            source: 'home',
+          ),
+        ]);
+        expect(await newDb.select(newDb.stops).get(), [
+          const v7.StopsData(
+            id: 'osm:n2',
+            nameUz: 'Beruniy',
+            nameRu: 'Беруни',
+            lat: 41.34,
+            lng: 69.21,
+            buses: '87',
+            searchKey: ' beruniy',
+          ),
+        ]);
+        expect(await newDb.select(newDb.routePatterns).get(), isEmpty);
+        expect(await newDb.select(newDb.stopAliases).get(), isEmpty);
       },
     );
   });

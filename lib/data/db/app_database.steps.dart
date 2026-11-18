@@ -1303,12 +1303,356 @@ i1.GeneratedColumn<String> _column_51(String aliasedName) =>
       $customConstraints: 'NOT NULL DEFAULT \'phone\'',
       defaultValue: const i1.CustomExpression('\'phone\''),
     );
+
+final class Schema7 extends i0.VersionedSchema {
+  Schema7({required super.database}) : super(version: 7);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    routes,
+    stops,
+    occurrenceOverrides,
+    taps,
+    settings,
+    routePatterns,
+    stopAliases,
+  ];
+  late final Shape9 routes = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'routes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_52,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 stops = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'stops',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 occurrenceOverrides = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'occurrence_overrides',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(route_id, service_date)'],
+      columns: [_column_25, _column_26, _column_27, _column_28, _column_29],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 taps = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'taps',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_2,
+        _column_52,
+        _column_3,
+        _column_5,
+        _column_34,
+        _column_35,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 settings = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_36,
+        _column_37,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 routePatterns = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'route_patterns',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_16,
+        _column_53,
+        _column_54,
+        _column_55,
+        _column_56,
+        _column_57,
+        _column_58,
+        _column_59,
+        _column_60,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 stopAliases = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'stop_aliases',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(old_id)'],
+      columns: [_column_61, _column_62],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
+class Shape9 extends i0.VersionedTable {
+  Shape9({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get stopId =>
+      columnsByName['stop_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get stopName =>
+      columnsByName['stop_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get stopTowards =>
+      columnsByName['stop_towards']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get busNumber =>
+      columnsByName['bus_number']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get patternId =>
+      columnsByName['pattern_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get busTime =>
+      columnsByName['bus_time']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get walkMin =>
+      columnsByName['walk_min']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get bufferMin =>
+      columnsByName['buffer_min']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get leadMin =>
+      columnsByName['lead_min']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get intervalMin =>
+      columnsByName['interval_min']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get recurrence =>
+      columnsByName['recurrence']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get paused =>
+      columnsByName['paused']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get archivedAt =>
+      columnsByName['archived_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_52(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'pattern_id',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+
+class Shape10 extends i0.VersionedTable {
+  Shape10({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get kind =>
+      columnsByName['kind']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get at =>
+      columnsByName['at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get routeId =>
+      columnsByName['route_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get serviceDate =>
+      columnsByName['service_date']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get stopId =>
+      columnsByName['stop_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get patternId =>
+      columnsByName['pattern_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get stopName =>
+      columnsByName['stop_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get busNumber =>
+      columnsByName['bus_number']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get scheduledBusAt =>
+      columnsByName['scheduled_bus_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get source =>
+      columnsByName['source']! as i1.GeneratedColumn<String>;
+}
+
+class Shape11 extends i0.VersionedTable {
+  Shape11({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get ref =>
+      columnsByName['ref']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get fromUz =>
+      columnsByName['from_uz']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get fromRu =>
+      columnsByName['from_ru']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get toUz =>
+      columnsByName['to_uz']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get toRu =>
+      columnsByName['to_ru']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get stopIds =>
+      columnsByName['stop_ids']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get metres =>
+      columnsByName['metres']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get durationMin =>
+      columnsByName['duration_min']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_53(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'ref',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_54(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'from_uz',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_55(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'from_ru',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_56(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'to_uz',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_57(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'to_ru',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_58(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'stop_ids',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_59(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'metres',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<int> _column_60(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'duration_min',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape12 extends i0.VersionedTable {
+  Shape12({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get oldId =>
+      columnsByName['old_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get newId =>
+      columnsByName['new_id']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_61(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'old_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_62(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'new_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
+  required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1337,6 +1681,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from5To6(migrator, schema);
         return 6;
+      case 6:
+        final schema = Schema7(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from6To7(migrator, schema);
+        return 7;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1349,6 +1698,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
+  required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -1356,5 +1706,6 @@ i1.OnUpgrade stepByStep({
     from3To4: from3To4,
     from4To5: from4To5,
     from5To6: from5To6,
+    from6To7: from6To7,
   ),
 );

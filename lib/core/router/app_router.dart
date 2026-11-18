@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/diagnostics/notification_lab_screen.dart';
+import '../../features/diagnostics/ride_recorder_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/permissions/battery_guide_screen.dart';
 import '../../features/permissions/permissions_screen.dart';
@@ -24,6 +25,7 @@ abstract final class AppRoutes {
   static const newRoute = '/routes/new';
   static const settings = '/settings';
   static const notificationLab = '/settings/lab';
+  static const rideRecorder = '/settings/lab/ride';
   static const archive = '/settings/archive';
   static const about = '/settings/about';
 
@@ -107,6 +109,13 @@ GoRouter buildRouter(Ref ref) {
                     path: 'lab',
                     parentNavigatorKey: _rootKey,
                     builder: (_, _) => const NotificationLabScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'ride',
+                        parentNavigatorKey: _rootKey,
+                        builder: (_, _) => const RideRecorderScreen(),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'archive',

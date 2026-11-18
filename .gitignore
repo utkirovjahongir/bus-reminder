@@ -43,3 +43,7 @@ key.properties
 # Build-time secrets: flutter run/build --dart-define-from-file=secrets.json
 # (secrets.example.json shows the shape). Never commit the real one.
 /secrets.json
+
+# Raw Overpass answers saved by tool/stops/import_osm.dart --save (large; the
+# asset built from them is committed)
+/tool/stops/cache/

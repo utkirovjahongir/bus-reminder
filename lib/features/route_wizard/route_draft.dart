@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/model/bus_route.dart';
 import '../../domain/model/recurrence.dart';
+import '../../domain/model/route_pattern.dart';
 import '../../domain/model/route_validation.dart';
 import '../../domain/time/local_date.dart';
 
@@ -24,6 +25,8 @@ class RouteDraft {
     this.stopBuses = const [],
     this.freeText = false,
     this.busNumber = '',
+    this.patternId,
+    this.patternChoices = const [],
     this.walkMin = defaultWalkMin,
     required this.bufferMin,
     required this.leadMin,
@@ -57,6 +60,7 @@ class RouteDraft {
     stopBuses: stopBuses,
     freeText: r.stopId == null,
     busNumber: r.busNumber,
+    patternId: r.patternId,
     walkMin: r.walkMin,
     bufferMin: r.bufferMin,
     leadMin: r.leadMin,
@@ -94,6 +98,18 @@ class RouteDraft {
   /// The stop and bus were typed ("Roʻyxatda yoʻq").
   final bool freeText;
   final String busNumber;
+
+  /// The bus's direction at the stop (docs/SPEC.md §7, A route's
+  /// pattern); null for free text, or until the user picks one of
+  /// [patternChoices].
+  final String? patternId;
+
+  /// The directions to pick from when the stop serves more than one: the
+  /// "Qaysi tomonga?" chips. Empty or one: nothing to ask.
+  final List<RoutePattern> patternChoices;
+
+  /// The user still has to say which way.
+  bool get needsDirection => patternChoices.length > 1 && patternId == null;
   final int walkMin;
   final int bufferMin;
   final int leadMin;
@@ -134,6 +150,7 @@ class RouteDraft {
     stopName: stopName.trim(),
     stopTowards: freeText ? null : stopTowards,
     busNumber: busNumber.trim(),
+    patternId: freeText ? null : patternId,
     busTime: busTime ?? 0,
     walkMin: walkMin,
     bufferMin: bufferMin,
@@ -153,7 +170,8 @@ class RouteDraft {
     final p = validateRoute(toRoute(), now: DateTime.utc(2000));
     return !p.contains(RouteProblem.stopMissing) &&
         !p.contains(RouteProblem.busNumberMissing) &&
-        !p.contains(RouteProblem.nameTooLong);
+        !p.contains(RouteProblem.nameTooLong) &&
+        !needsDirection;
   }
 
   bool canSave(DateTime now) => busTime != null && problems(now).isEmpty;
@@ -173,6 +191,8 @@ class RouteDraft {
     List<String>? stopBuses,
     bool? freeText,
     String? busNumber,
+    Object? patternId = _keep,
+    List<RoutePattern>? patternChoices,
     int? walkMin,
     int? bufferMin,
     int? leadMin,
@@ -193,6 +213,10 @@ class RouteDraft {
     stopBuses: stopBuses ?? this.stopBuses,
     freeText: freeText ?? this.freeText,
     busNumber: busNumber ?? this.busNumber,
+    patternId: identical(patternId, _keep)
+        ? this.patternId
+        : patternId as String?,
+    patternChoices: patternChoices ?? this.patternChoices,
     walkMin: walkMin ?? this.walkMin,
     bufferMin: bufferMin ?? this.bufferMin,
     leadMin: leadMin ?? this.leadMin,

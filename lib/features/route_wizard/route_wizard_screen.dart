@@ -314,6 +314,23 @@ class _StopStepState extends ConsumerState<_StopStep> {
       ],
     ),
     if (_otherBus) ...[const SizedBox(height: 12), _busField(l10n)],
+    if (d.patternChoices.length > 1) ...[
+      const SizedBox(height: 14),
+      Text(l10n.whichDirection, style: AppText.label),
+      const SizedBox(height: 10),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final p in d.patternChoices)
+            AppChip(
+              label: l10n.stopTowards(p.to(l10n.localeName)),
+              selected: d.patternId == p.id,
+              onTap: () => _c.setPattern(p.id),
+            ),
+        ],
+      ),
+    ],
     if (d.busNumber.trim().isNotEmpty) ...[
       const SizedBox(height: 10),
       Text.rich(

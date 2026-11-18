@@ -1,5 +1,8 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaqtida/data/stops/stops_asset.dart';
+import 'package:vaqtida/domain/model/route_pattern.dart';
+import 'package:vaqtida/domain/model/stop.dart';
 import 'package:vaqtida/domain/model/tap.dart';
 import 'package:vaqtida/domain/planner/notification_ids.dart';
 import 'package:vaqtida/notifications/notification_gateway.dart';
@@ -104,5 +107,45 @@ void main() {
     expect(tap.kind, TapKind.busPassed);
     expect(tap.at, tk(friday, 8, 23));
     expect(tap.scheduledBusAt, tk(friday, 8, 20));
+    expect(tap.patternId, isNull); // a typed stop: no pattern
+  });
+
+  test("a tap carries the route's pattern, saved or found", () async {
+    await t.services.stops.seedIfNewer(
+      StopsAsset(
+        dataVersion: 3,
+        stops: [
+          for (final id in ['a', 'b'])
+            Stop(
+              id: id,
+              nameUz: id,
+              nameRu: id,
+              lat: 41.3,
+              lng: 69.2,
+              buses: const ['51'],
+            ),
+        ],
+        patterns: [
+          RoutePattern(
+            id: 'osm:r1',
+            ref: '51',
+            fromUz: 'a',
+            fromRu: 'a',
+            toUz: 'b',
+            toRu: 'b',
+            stopIds: const ['a', 'b'],
+            segmentMetres: const [400],
+          ),
+        ],
+      ),
+    );
+    // Saved before patterns existed: found from its stop and bus.
+    final old = await t.services.routes.save(
+      route(id: 0, stopId: 'a'),
+      now: now,
+    );
+    final trip = (await t.services.trips.trip(old, friday))!;
+    await t.services.trips.busPassed(trip, source: TapSource.home);
+    expect((await t.services.taps.all()).last.patternId, 'osm:r1');
   });
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/override_repository.dart';
+import '../../data/repositories/pattern_repository.dart';
 import '../../data/repositories/route_repository.dart';
 import '../../data/repositories/stop_repository.dart';
 import '../../data/repositories/tap_repository.dart';
@@ -76,6 +77,10 @@ final tapRepositoryProvider = Provider<TapRepository>(
 
 final stopRepositoryProvider = Provider<StopRepository>(
   (ref) => ref.watch(appServicesProvider).stops,
+);
+
+final patternRepositoryProvider = Provider<PatternRepository>(
+  (ref) => ref.watch(appServicesProvider).patterns,
 );
 
 final reminderSchedulerProvider = Provider<ReminderScheduler>(

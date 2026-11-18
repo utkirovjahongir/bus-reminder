@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/di/providers.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/widgets/app_chip.dart';
@@ -159,6 +160,17 @@ class _NotificationLabScreenState extends ConsumerState<NotificationLabScreen> {
                 style: AppText.bodyMedium.copyWith(color: AppColors.alert),
               ),
             ],
+            const SizedBox(height: 24),
+            SectionLabel(l10n.labRide),
+            Text(
+              l10n.labRideHint,
+              style: AppText.bodyMedium.copyWith(color: AppColors.textMuted),
+            ),
+            const SizedBox(height: 12),
+            SecondaryButton(
+              label: l10n.labRideStart,
+              onPressed: () => context.push(AppRoutes.rideRecorder),
+            ),
             const SizedBox(height: 24),
             SectionLabel(l10n.labPending),
             _Card(

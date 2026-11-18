@@ -14,6 +14,10 @@ class Routes extends Table {
   TextColumn get stopTowards => text().nullable()();
   TextColumn get busNumber => text()();
 
+  /// Schema v7. The route's pattern (docs/SPEC.md §7); no foreign key: a
+  /// newer stops data version may drop it, and it is found again on read.
+  TextColumn get patternId => text().nullable()();
+
   /// Minutes after Tashkent midnight.
   IntColumn get busTime => integer()();
   IntColumn get walkMin => integer()();
@@ -52,6 +56,40 @@ class Stops extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Schema v7. One bus in one direction, from the stops asset
+/// (docs/SPEC.md §7, Route patterns); replaced whenever stops are.
+@DataClassName('PatternRow')
+class RoutePatterns extends Table {
+  /// `osm:r1234567`.
+  TextColumn get id => text()();
+  TextColumn get ref => text()();
+  TextColumn get fromUz => text()();
+  TextColumn get fromRu => text()();
+  TextColumn get toUz => text()();
+  TextColumn get toRu => text()();
+
+  /// Stop ids in order, comma-separated (ids have no commas).
+  TextColumn get stopIds => text()();
+
+  /// Metres between neighbouring stops, comma-separated.
+  TextColumn get metres => text()();
+  IntColumn get durationMin => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Schema v7. A stop id a newer stops version replaced, and its successor
+/// (docs/SPEC.md §7, Replaced ids); replaced whenever stops are.
+@DataClassName('StopAliasRow')
+class StopAliases extends Table {
+  TextColumn get oldId => text()();
+  TextColumn get newId => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {oldId};
+}
+
 @DataClassName('OverrideRow')
 class OccurrenceOverrides extends Table {
   IntColumn get routeId =>
@@ -76,6 +114,9 @@ class Taps extends Table {
   IntColumn get routeId => integer().nullable()();
   TextColumn get serviceDate => text().nullable()();
   TextColumn get stopId => text().nullable()();
+
+  /// Schema v7: the route's pattern when tapped (docs/SPEC.md §10).
+  TextColumn get patternId => text().nullable()();
   TextColumn get stopName => text()();
   TextColumn get busNumber => text()();
   DateTimeColumn get scheduledBusAt => dateTime().nullable()();

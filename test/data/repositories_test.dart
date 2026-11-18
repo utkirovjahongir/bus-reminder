@@ -6,6 +6,7 @@ import 'package:vaqtida/core/l10n/app_language.dart';
 import 'package:vaqtida/data/stops/stops_asset.dart';
 import 'package:vaqtida/domain/model/occurrence.dart';
 import 'package:vaqtida/domain/model/recurrence.dart';
+import 'package:vaqtida/domain/model/route_pattern.dart';
 import 'package:vaqtida/domain/model/stop.dart';
 import 'package:vaqtida/domain/model/tap.dart';
 import 'package:vaqtida/domain/time/local_date.dart';
@@ -13,6 +14,8 @@ import 'package:vaqtida/notifications/notification_gateway.dart';
 
 import '../domain/fixtures.dart';
 import '../support/test_services.dart';
+
+typedef BusRouteArgs = ({String? stopId, String? towards, String? patternId});
 
 void main() {
   late TestServices t;
@@ -177,9 +180,114 @@ void main() {
     expect(
       row,
       '1,left,2026-10-09T03:04:00.000Z,7,2026-10-09,,"Bozor, ""Eski""",51,'
-      '2026-10-09T03:20:00.000Z,notification',
+      '2026-10-09T03:20:00.000Z,notification,',
     );
     expect(end, isEmpty);
+  });
+
+  group('patterns', () {
+    Stop stop(String id, String name) => Stop(
+      id: id,
+      nameUz: name,
+      nameRu: name,
+      lat: 41.3,
+      lng: 69.2,
+      buses: const ['87'],
+    );
+    RoutePattern pattern(
+      String id,
+      String to,
+      List<String> stops, {
+      String ref = '87',
+    }) => RoutePattern(
+      id: id,
+      ref: ref,
+      fromUz: stops.first,
+      fromRu: stops.first,
+      toUz: to,
+      toRu: to,
+      stopIds: stops,
+      segmentMetres: [for (var i = 1; i < stops.length; i++) 500],
+    );
+
+    // 87 both ways through b; 87 ends at a on the way back; a short 87
+    // to Qoraqamish; 17T elsewhere.
+    final asset = StopsAsset(
+      dataVersion: 3,
+      stops: [
+        stop('a', 'Beruniy'),
+        stop('b', 'Sagʻbon'),
+        stop('c', 'Qoraqamish'),
+        stop('d', 'Chilonzor'),
+      ],
+      patterns: [
+        pattern('r1', 'Qoraqamish 2/4', ['a', 'b', 'c']),
+        pattern('r2', 'Chilonzor 30', ['c', 'b', 'a']),
+        pattern('r3', 'Qoraqamish 2/4', ['b', 'c']),
+        pattern('r4', 'Chilonzor', ['a', 'd'], ref: '17T'),
+      ],
+      replacedIds: const {'old-a': 'a'},
+    );
+
+    setUp(() => t.services.stops.seedIfNewer(asset));
+
+    test('seeding stores them with the stops', () async {
+      final repo = t.services.patterns;
+      expect(await repo.count(), 4);
+      final r1 = (await repo.byId('r1'))!;
+      expect(r1.stopIds, ['a', 'b', 'c']);
+      expect(r1.metresBetween(0, 2), 1000);
+      await t.services.stops.seedIfNewer(
+        StopsAsset(dataVersion: 4, stops: asset.stops),
+      );
+      expect(await repo.count(), 0); // replaced, not added to
+    });
+
+    test('at a stop: every pattern of the bus there; refs in Latin', () async {
+      final repo = t.services.patterns;
+      List<String> ids(List<RoutePattern> p) =>
+          [for (final x in p) x.id]..sort();
+      expect(ids(await repo.at('b', '87')), ['r1', 'r2', 'r3']);
+      expect(ids(await repo.at('a', '17т')), ['r4']);
+      expect(await repo.at('d', '87'), isEmpty);
+    });
+
+    test('directions: none at a terminus, one per end', () async {
+      final repo = t.services.patterns;
+      // r2 only ends at a: nobody rides on from there.
+      expect([for (final p in await repo.choices('a', '87')) p.id], ['r1']);
+      // r1 wins over the shorter r3 going the same way; sorted by name.
+      expect(
+        [for (final p in await repo.choices('b', '87')) p.id],
+        ['r2', 'r1'],
+      );
+    });
+
+    test('a route\'s pattern: saved, or found again', () async {
+      final repo = t.services.patterns;
+      Future<String?> of(BusRouteArgs a) async => (await repo.forRoute(
+        route(
+          id: 1,
+          busNumber: '87',
+          stopId: a.stopId,
+          stopTowards: a.towards,
+          patternId: a.patternId,
+        ),
+      ))?.id;
+      expect(await of((stopId: 'b', towards: null, patternId: 'r3')), 'r3');
+      // Gone from the data: found again from the stop.
+      expect(await of((stopId: 'a', towards: null, patternId: 'gone')), 'r1');
+      // Both ways at b: the stop's own direction settles it, else unknown.
+      expect(
+        await of((stopId: 'b', towards: 'Chilonzor 30', patternId: null)),
+        'r2',
+      );
+      expect(await of((stopId: 'b', towards: null, patternId: null)), isNull);
+      expect(await of((stopId: null, towards: null, patternId: null)), isNull);
+      // A replaced stop id still finds its pattern, and its stop.
+      expect(await of((stopId: 'old-a', towards: null, patternId: null)), 'r1');
+      expect((await t.services.stops.byId('old-a'))?.id, 'a');
+    });
   });
 
   group('stops', () {
